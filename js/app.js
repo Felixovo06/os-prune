@@ -59,7 +59,7 @@ function home() {
 
 /* ───────── OnePage ───────── */
 function onepage() {
-  main.append(head('考前 OnePage', '考前最后一遍：点卡片右上角标记“背熟了”，背熟的会变淡。', '一页背完'));
+  main.append(head('考前 OnePage', '考前最后一遍：点每一条右边的圆圈标记“背熟了”，背熟的会变淡。', '一页背完'));
   const bar = h('div', 'op-bar'), cnt = h('span', 'num'); const upd = () => { cnt.innerHTML = `已背 <b>${store.gotCount(opKeys)}</b> / ${opKeys.length}`; };
   const hide = btn('只看没背熟的', () => { main.classList.toggle('hide-got'); hide.classList.toggle('on'); }, 'chip'); bar.append(cnt, hide, btn('打印', () => print(), 'chip')); upd(); main.append(bar);
   const nav = h('nav', 'tabs'); ONEPAGE.forEach(g => nav.append(link(`#op-${g.g}`, g.g, 'tab'))); main.append(nav);
@@ -67,7 +67,7 @@ function onepage() {
   ONEPAGE.forEach(g => {
     const s = h('section', 'sec'); s.id = 'op-' + g.g; s.append(sec(g.g));
     const grid = h('div', 'opg ' + (g.g === '大题' ? 'wide' : ''));
-    g.items.forEach(([t, b]) => { const key = g.g + '/' + t, c = h('div', 'opc card' + (store.got(key) ? ' got' : ''), `<h3>${t}</h3><p>${b}</p>`); const m = h('button', 'got-b', icon('check')); m.type = 'button'; m.title = '背熟了'; m.ariaLabel = '背熟了'; m.onclick = () => { c.classList.toggle('got', store.toggleGot(key)); upd(); }; c.append(m); grid.append(c); });
+    g.items.forEach(([t, b]) => { const key = g.g + '/' + t, c = h('div', 'opc' + (store.got(key) ? ' got' : ''), `<h3>${t}</h3><p>${b}</p>`); const m = h('button', 'got-b', icon('check')); m.type = 'button'; m.title = '背熟了'; m.ariaLabel = '背熟了'; m.onclick = () => { c.classList.toggle('got', store.toggleGot(key)); upd(); }; c.append(m); grid.append(c); });
     s.append(grid); main.append(s);
   });
 }
@@ -92,7 +92,7 @@ function bigTopic(k) {
   parts.forEach(([id, t]) => toc.append(link(`#t-${id}`, t, 'tab'))); a.append(toc);
   toc.addEventListener('click', e => { const x = e.target.closest('a'); if (!x) return; e.preventDefault(); document.getElementById(x.getAttribute('href').slice(1))?.scrollIntoView({ behavior: reduced() ? 'auto' : 'smooth', block: 'start' }); });
   const st = h('section', 'sec', '<h2>答题步骤</h2>'); st.id = 't-steps';
-  st.append(h('ol', 'steps', H.steps.map(([t, d]) => `<li><b>${t}</b><p>${d}</p></li>`).join(''))); a.append(st);
+  st.append(h('ol', 'steps', H.steps.map(([t, d, e]) => `<li><b>${t}</b><p>${d}</p>${e ? `<p class="eg"><span>例</span>${e}</p>` : ''}</li>`).join(''))); a.append(st);
   const tr = h('section', 'sec', '<h2>易错点</h2>'); tr.id = 't-traps'; tr.append(h('ul', 'traps', H.traps.map(t => `<li>${t}</li>`).join(''))); a.append(tr);
   if (H.models) { const m = h('section', 'sec', '<h2>经典模型</h2>'); m.id = 't-models'; H.models.forEach(([t, d, code]) => { const c = h('details', 'model card'); c.innerHTML = `<summary><b>${t}</b><span>${d}</span></summary>${code}`; m.append(c); }); a.append(m); }
   const lab = h('section', 'sec'); lab.id = 't-lab'; lab.append(h('h2', '', '计算器'), h('p', 'soft small', k === 'pv' ? '输入前趋图的结点和有向边，自动画图并写出信号量代码。' : '把题目数据填进去，按考试格式给出完整解答。'));

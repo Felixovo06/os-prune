@@ -22,6 +22,35 @@ function gantt(r, procs) {
   const tk = ticks.map((t, i) => `<line x1="${pad + (t - t0) * sc}" x2="${pad + (t - t0) * sc}" y1="40" y2="46" class="tick"/>${!dense || i % 2 === 0 || i === ticks.length - 1 ? `<text x="${pad + (t - t0) * sc}" y="60" class="tl">${num(t, r.decimals)}</text>` : ''}`).join('');
   return `<figure class="gantt"><svg viewBox="0 0 ${W} 66" role="img" aria-label="甘特图">${bars}${tk}</svg><figcaption>${procs.map((p, i) => `<span><i class="c${i % 8}"></i>${esc(p.name)}</span>`).join('')}</figcaption></figure>`;
 }
+const prioWord = d => d.bigHigh ? '优先数越大优先级越高' : '优先数越小优先级越高';
+function schedRule(al, d) {
+  return {
+    fcfs: '谁先到达谁先运行，一旦运行就做完；CPU 空闲时等下一个到达的。',
+    sjf: '每当 CPU 空出来，从<b>已经到达</b>的里面挑服务时间最短的，一旦运行就做完（非抢占）；服务时间相同时先到先做。',
+    prio: `每当 CPU 空出来，从<b>已经到达</b>的里面挑优先级最高的（本题${prioWord(d)}），一旦运行就做完；新来的优先级再高也只能等。`,
+    pprio: `任何时刻都让已到达的进程里优先级最高的运行（本题${prioWord(d)}）。每来一个新进程就比一次，比当前运行的高就立即抢占，被抢的回到就绪队列。`,
+    hrrn: '每当 CPU 空出来，给已经到达的每个进程算响应比 = (等待时间 + 服务时间) ÷ 服务时间，选最大的，一旦运行就做完。等得越久响应比越高，所以长作业也不会饿死。',
+    rr: `就绪队列先来先服务，每次队首运行一个时间片（${d.q || 1}）。用完还没做完就排到队尾；做完就离开。${(d.rrNew || 'before') === 'before' ? '同一时刻有新进程到达、又有进程刚用完时间片时，<b>新到达的排在前面</b>。' : '同一时刻新到达的排在刚用完时间片的进程<b>后面</b>。'}`,
+  }[al];
+}
+function schedLog(r, al, d, dd) {
+  if (al === 'rr') return tbl(['时间段', '运行', '运行后还剩', '开始时就绪队列里还在等的（队首在左）'], r.trace.map(x => [`${num(x.t, dd)} – ${num(x.end, dd)}`, sub(x.run), x.left ? num(x.left, dd) : '<span class="ok-t">做完</span>', x.wait.map(sub).join(' → ') || '<span class="soft">空</span>']), 'num log');
+  const keyName = { fcfs: '到达', sjf: '服务时间', prio: '优先数', pprio: '优先数', hrrn: '响应比' }[al];
+  const show = (x, t) => `<span class="rq">${show0(x, t)}</span>`;
+  const show0 = (x, t) => al === 'hrrn' ? `${sub(x.name)}：(${num(x.wait, dd)} + ${num(x.burst, dd)}) ÷ ${num(x.burst, dd)} = ${r2(x.key)}` : al === 'fcfs' ? `${sub(x.name)}（到达 ${num(x.key, dd)}）` : `${sub(x.name)}（${keyName} ${al === 'sjf' ? num(x.key, dd) : x.key}${al === 'pprio' ? `，还剩 ${num(x.left, dd)}` : ''}）`;
+  const why = e => {
+    if (e.ready.length === 1) return '只有它一个已到达';
+    return { fcfs: '最先到达', sjf: '服务时间最短', prio: '优先级最高', pprio: '优先级最高', hrrn: '响应比最大' }[al];
+  };
+  const rows = [];
+  r.log.forEach((e, i) => {
+    if (e.idle) { if (i) rows.push([num(e.t, dd), '<span class="soft">没有进程</span>', '空闲', `等到 ${num(e.next, dd)}`]); return; }
+    const end = e.done ? `运行到 ${num(e.end, dd)}，完成` : `运行到 ${num(e.end, dd)}，被抢占`;
+    rows.push([num(e.t, dd), e.ready.map(x => show(x, e.t)).join(' '), `<b>${sub(e.pick)}</b><small>${why(e)}</small>`, end]);
+    (e.more || []).forEach(m => rows.push([num(m.t, dd), m.ready.map(x => show(x, m.t)).join(' '), `<b>${sub(e.pick)}</b><small>新到的不比它高，继续</small>`, '']));
+  });
+  return tbl(['时刻', '已到达、未完成', '选谁', '结果'], rows, 'log');
+}
 export function solveSched(d) {
   const out = [];
   d.algos.forEach((al, k) => {
@@ -31,9 +60,15 @@ export function solveSched(d) {
     const rows = r.rows.map(x => [sub(x.name), num(x.arrive, dd), num(x.burst, dd), ...(hasPri ? [x.pri] : []), ...(d.job ? [num(x.arrive, dd)] : []), num(x.start, dd), num(x.finish, dd), num(x.wait, dd), num(x.turn, dd), r2(x.weighted)]);
     const pad = head.length - 3;
     rows.push({ cls: 'avg', cells: [`平均`, ...Array(pad - 1).fill(''), r2(r.avgWait), r2(r.avgTurn), r2(r.avgWeighted)] });
-    let extra = '';
-    if (al === 'rr') extra = `<details class="trace"><summary>逐个时间片看就绪队列</summary>${tbl(['时刻', '运行', '此时就绪队列（队首在左）'], r.trace.map(x => [num(x.t, dd), sub(x.run), x.wait.map(sub).join(' → ') || '空']))}</details>`;
-    out.push(`<section class="sol-part"><h4>（${k + 1}）${ALGOS[al]}${al === 'rr' ? `（时间片 ${d.q || 1}）` : ''}</h4><p class="order">调度次序：${(al === 'rr' || al === 'pprio' ? r.segs.map(s => sub(s.name)) : r.order.map(sub)).join(' → ')}</p>${gantt(r, d.procs)}${tbl(head, rows, 'num')}${extra}<p class="sum">平均周转时间 = <b>${r2(r.avgTurn)}</b>，平均带权周转时间 = <b>${r2(r.avgWeighted)}</b></p></section>`);
+    const proc = r.rows.map(x => `<li><b>${sub(x.name)}</b>周转 = ${num(x.finish, dd)} − ${num(x.arrive, dd)} = ${num(x.turn, dd)}；等待 = ${num(x.turn, dd)} − ${num(x.burst, dd)} = ${num(x.wait, dd)}；带权周转 = ${num(x.turn, dd)} ÷ ${num(x.burst, dd)} = ${r2(x.weighted)}</li>`).join('');
+    const n = r.rows.length, sumOf = f => r.rows.reduce((a, x) => a + x[f], 0);
+    const avgLine = `平均周转时间 = (${r.rows.map(x => num(x.turn, dd)).join(' + ')}) ÷ ${n} = ${num(sumOf('turn'), dd)} ÷ ${n} = <b>${r2(r.avgTurn)}</b><br>平均带权周转时间 = (${r.rows.map(x => r2(x.weighted)).join(' + ')}) ÷ ${n} = <b>${r2(r.avgWeighted)}</b>`;
+    out.push(`<section class="sol-part"><h4>（${k + 1}）${ALGOS[al]}${al === 'rr' ? `（时间片 ${d.q || 1}）` : ''}</h4>
+<p class="lede">${schedRule(al, d)}</p>
+<div class="derive"><p class="derive-h">逐步推导</p>${schedLog(r, al, d, dd)}</div>
+<p class="order">调度次序：${(al === 'rr' || al === 'pprio' ? r.segs.map(s => sub(s.name)) : r.order.map(sub)).join(' → ')}</p>${gantt(r, d.procs)}${tbl(head, rows, 'num')}
+<div class="derive"><p class="derive-h">每个${d.job ? '作业' : '进程'}怎么算</p><ul class="calc-list">${proc}</ul></div>
+<p class="sum">${avgLine}</p></section>`);
   });
   return out.join('');
 }
@@ -45,40 +80,81 @@ function diskChart(start, r, max) {
   const axis = [0, max].map(v => `<text x="${x(v)}" y="12" class="tl">${v}</text>`).join('');
   return `<figure class="dchart"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="磁头移动轨迹">${axis}<line x1="${pad}" x2="${W - pad}" y1="16" y2="16" class="axis"/><polyline points="${pts.map(p => p.join(',')).join(' ')}" class="path"/>${pts.map((p, i) => `<circle cx="${p[0]}" cy="${p[1]}" r="${i ? 4 : 5}" class="${i ? 'dot' : 'dot0'}"/><text x="${p[0] + (p[0] > W - 50 ? -8 : 8)}" y="${p[1] + 4}" class="dl" style="text-anchor:${p[0] > W - 50 ? 'end' : 'start'}">${i ? r.order[i - 1] : start}</text>`).join('')}</svg></figure>`;
 }
+function diskSteps(d, r, al) {
+  let cur = d.start; const left = [...d.reqs];
+  return r.order.map((t, i) => {
+    let why;
+    if (al === 'fcfs') why = `请求队列里第 ${i + 1} 个`;
+    else if (al === 'sstf') {
+      const ds = left.map(x => [x, Math.abs(x - cur)]).sort((p, q) => p[1] - q[1] || p[0] - q[0]);
+      why = `<b>${t}</b> 最近（${Math.abs(t - cur)}）` + (ds.length > 1 ? `；其次 ${ds.filter(([x]) => x !== t).slice(0, 2).map(([x, v]) => `${x} (${v})`).join('、')}` : '');
+    } else {
+      const up = d.dir !== 'down', turn = i && ((up && t < r.order[i - 1]) || (!up && t > r.order[i - 1]));
+      why = turn ? (al === 'scan' ? '这一方向已经没有请求，掉头' : `到头后跳回另一端，从最${up ? '小' : '大'}的请求开始继续同向扫描`) : `沿磁道号${up ? '增大' : '减小'}方向的下一个`;
+    }
+    const row = [i + 1, `${cur} → ${t}<small>|${t} − ${cur}| = ${Math.abs(t - cur)}</small>`, why];
+    left.splice(left.indexOf(t), 1); cur = t; return row;
+  });
+}
 export function solveDisk(d) {
   return d.algos.map((al, k) => {
     const r = disk(d.start, d.reqs, al, d.dir || 'up');
-    const note = al === 'scan' ? `磁头当前向磁道号${d.dir === 'down' ? '减小' : '增大'}方向移动，先把这一方向的请求按序服务完，再掉头。` : al === 'cscan' ? `只沿磁道号${d.dir === 'down' ? '减小' : '增大'}方向服务，到头后立即返回另一端最${d.dir === 'down' ? '大' : '小'}的请求，再同向扫描（返回这一段也计入移动量）。` : al === 'sstf' ? '每次选离当前磁头最近的请求。' : '按请求到达的先后顺序。';
-    return `<section class="sol-part"><h4>（${k + 1}）${DISK[al]}</h4><p class="soft small">${note}</p><div class="split">${tbl(['被访问的下一个磁道号', '移动距离（磁道数）'], r.order.map((t, i) => [t, r.moves[i]]), 'num')}${diskChart(d.start, r, d.max || Math.max(199, ...d.reqs, d.start))}</div><p class="sum">存取臂移动总量 = ${r.moves.join(' + ')} = <b>${r.total}</b>，平均移动量 = ${r.total} / ${r.order.length} = <b>${r2(r.avg)}</b></p></section>`;
+    const up = d.dir !== 'down', hi = [...d.reqs].filter(x => x > d.start).sort((a, b) => a - b), lo = [...d.reqs].filter(x => x < d.start).sort((a, b) => b - a);
+    const note = al === 'scan' ? `磁头当前向磁道号${up ? '增大' : '减小'}方向移动。先把这一方向上的请求按顺序服务完：${(up ? hi : lo).join('、') || '无'}；再掉头服务另一侧：${(up ? lo : hi).join('、') || '无'}。` : al === 'cscan' ? `只沿磁道号${up ? '增大' : '减小'}方向服务。先服务 ${(up ? hi : lo).join('、') || '无'}，到头后立即返回另一端最${up ? '小' : '大'}的请求，再同向依次服务 ${(up ? [...lo].reverse() : [...hi].reverse()).join('、') || '无'}（返回这一段也计入移动量）。` : al === 'sstf' ? `每次从还没服务的请求里选离当前磁头最近的（括号里是距离）。` : '完全按请求到达的先后顺序，不做任何优化。';
+    return `<section class="sol-part"><h4>（${k + 1}）${DISK[al]}</h4><p class="lede">${note}</p><div class="derive"><p class="derive-h">逐步推导（从 ${d.start} 号磁道出发）</p>${tbl(['步', '磁头移动（距离）', '为什么去这里'], diskSteps(d, r, al), 'log')}</div><div class="split">${tbl(['被访问的下一个磁道号', '移动距离（磁道数）'], r.order.map((t, i) => [t, r.moves[i]]), 'num')}${diskChart(d.start, r, d.max || Math.max(199, ...d.reqs, d.start))}</div><p class="sum">存取臂移动总量 = ${r.moves.join(' + ')} = <b>${r.total}</b><br>平均寻道长度 = ${r.total} ÷ ${r.order.length} = <b>${r2(r.avg)}</b></p></section>`;
   }).join('');
 }
 
 /* ───────── 页面置换 ───────── */
+function pageWhy(r, al, refs) {
+  const out = [];
+  r.cols.forEach((c, t) => {
+    if (!c.fault) return;
+    if (!c.why) { out.push(`<li><b>第 ${t + 1} 次访问 ${c.ref}</b>：缺页，还有空闲块，直接调入。</li>`); return; }
+    const w = c.why;
+    const detail = al === 'fifo' ? w.map(x => `${x.p} 在第 ${x.load + 1} 次调入`).join('，') + `，最早调入的是 <b>${c.victim}</b>`
+      : al === 'lru' ? w.map(x => `${x.p} 上次用在第 ${x.used + 1} 次`).join('，') + `，最久没用的是 <b>${c.victim}</b>`
+      : w.map(x => `${x.p} ${x.next === null ? '以后不再用' : `下次用在第 ${x.next + 1} 次`}`).join('，') + `，最晚才用（或不再用）的是 <b>${c.victim}</b>`;
+    out.push(`<li><b>第 ${t + 1} 次访问 ${c.ref}</b>：缺页，内存满（${w.map(x => x.p).join('、')}）。${detail}，淘汰 ${c.victim}，${c.ref} 调入它的块。</li>`);
+  });
+  const hits = r.cols.map((c, t) => c.fault ? null : `${c.ref}（第 ${t + 1} 次）`).filter(Boolean);
+  return `<ol class="why-list">${out.join('')}</ol>${hits.length ? `<p class="soft small">命中（不缺页）：${hits.join('、')}${al === 'lru' ? '；命中也要更新“上次使用时间”' : ''}。</p>` : ''}`;
+}
 export function solvePage(d) {
+  const rule = { fifo: '淘汰<b>最先调入</b>内存的页（看调入时间，与之后有没有被访问无关）。', lru: '淘汰<b>最近最久没被访问</b>的页（往前看，谁上次被用的时间最早）。', opt: '淘汰<b>以后永不使用、或最长时间以后才用</b>的页（往后看引用串）。' };
   return d.algos.map((al, k) => {
     const r = replace(d.refs, d.m, al);
-    const head = `<tr><th></th>${r.cols.map(c => `<th>${c.ref}</th>`).join('')}</tr>`;
-    const rows = Array.from({ length: d.m }, (_, i) => `<tr><th>块 ${i + 1}</th>${r.cols.map(c => `<td class="${c.fault ? (c.at === i ? 'new' : '') : 'dim'}">${c.fault || true ? (c.frames[i] ?? '') : ''}</td>`).join('')}</tr>`).join('');
+    const head = `<tr><th>访问</th>${r.cols.map(c => `<th>${c.ref}</th>`).join('')}</tr>`;
+    const rows = Array.from({ length: d.m }, (_, i) => `<tr><th>块 ${i + 1}</th>${r.cols.map(c => `<td class="${c.fault ? (c.at === i ? 'new' : '') : 'dim'}">${c.frames[i] ?? ''}</td>`).join('')}</tr>`).join('');
     const f = `<tr class="flt"><th>缺页</th>${r.cols.map(c => `<td>${c.fault ? '<b>×</b>' : '<span class="soft">✓</span>'}</td>`).join('')}</tr><tr class="vic"><th>淘汰</th>${r.cols.map(c => `<td>${c.victim ?? ''}</td>`).join('')}</tr>`;
-    return `<section class="sol-part"><h4>（${k + 1}）${PAGE[al]}</h4><div class="tw"><table class="t pg">${head}${rows}${f}</table></div><p class="sum">缺页次数 = <b>${r.faults}</b>，缺页率 = ${r.faults} / ${d.refs.length} = <b>${r2(r.rate * 100)}%</b></p></section>`;
+    return `<section class="sol-part"><h4>（${k + 1}）${PAGE[al]}</h4><p class="lede">${rule[al]}</p><div class="tw"><table class="t pg">${head}${rows}${f}</table></div><div class="derive"><p class="derive-h">每次缺页为什么淘汰它</p>${pageWhy(r, al, d.refs)}</div><p class="sum">缺页次数 = <b>${r.faults}</b>，缺页率 = ${r.faults} ÷ ${d.refs.length} = <b>${r2(r.rate * 100)}%</b>${r.faults > d.m ? `；其中置换 ${r.faults - d.m} 次` : ''}</p></section>`;
   }).join('') + `<p class="soft small">表中橙色格是本次调入的页；灰色列表示命中（没有缺页）。前 ${d.m} 次调入空闲块也算缺页。</p>`;
 }
 
 /* ───────── 银行家算法 ───────── */
 const P_ = i => `P<sub>${i}</sub>`;
+function safeSteps(s) {
+  const li = [];
+  s.rows.forEach(x => {
+    x.skip.forEach(q => li.push(`<li class="no">Need<sub>${q}</sub>(${s.needOf(q).join(', ')}) 不满足 ≤ Work(${x.work.join(', ')})，${P_(q)} 暂时不能完成，跳过</li>`));
+    li.push(`<li>Need<sub>${x.p}</sub>(${x.need.join(', ')}) ≤ Work(${x.work.join(', ')})，${P_(x.p)} 能完成，归还资源：Work = (${x.work.join(', ')}) + (${x.alloc.join(', ')}) = <b>(${x.wa.join(', ')})</b></li>`);
+  });
+  if (!s.safe) li.push(`<li class="no">剩下的 ${s.stuck.map(P_).join('、')} 都有某类资源 Need &gt; Work(${s.work.join(', ')})，再也找不到能完成的进程</li>`);
+  return `<div class="derive"><p class="derive-h">逐步推导（从 ${P_(0)} 开始依次往下找，找到一个就从它的下一个继续）</p><ol class="why-list">${li.join('')}</ol></div>`;
+}
 function safeTable(s) {
   return tbl(['进程', 'Work', 'Need', 'Allocation', 'Work + Allocation', 'Finish'], s.rows.map(x => [P_(x.p), vec(x.work), vec(x.need), vec(x.alloc), vec(x.wa), 'true']), 'num');
 }
 export function solveBanker(d) {
   const need = needOf(d.max, d.alloc), s = safety(d.avail, d.alloc, need), R = d.res || ['A', 'B', 'C', 'D'].slice(0, d.avail.length);
-  let o = `<section class="sol-part"><h4>（1）Need = Max − Allocation</h4>${tbl(['进程', `Need（${R.join(' ')}）`], need.map((v, i) => [P_(i), vec(v)]), 'num')}</section>`;
-  o += `<section class="sol-part"><h4>（2）安全性检查</h4><p class="soft small">Work 初值 = Available = (${d.avail.join(', ')})。依次找 Need ≤ Work 且未完成的进程，让它完成并归还资源：Work = Work + Allocation。</p>${safeTable(s)}<p class="sum">${s.safe ? `存在安全序列 {${s.seq.map(P_).join(', ')}}，故系统是<b>安全</b>的。` : `剩余进程 ${s.stuck.map(P_).join('、')} 的 Need 都无法满足，找不到安全序列，系统<b>不安全</b>。`}</p></section>`;
+  let o = `<section class="sol-part"><h4>（1）Need = Max − Allocation</h4><p class="lede">每个进程还需要的资源 = 最大需求 − 已分配，按资源类逐个相减。</p>${tbl(['进程', `Max（${R.join(' ')}）`, `Allocation`, `Need = Max − Allocation`], need.map((v, i) => [P_(i), vec(d.max[i]), vec(d.alloc[i]), `<b>${vec(v)}</b>`]), 'num')}</section>`;
+  o += `<section class="sol-part"><h4>（2）安全性检查</h4><p class="lede">Work 初值 = Available = (${d.avail.join(', ')})。依次找 Need ≤ Work 且未完成的进程，让它完成并归还资源：Work = Work + Allocation。Need ≤ Work 要求<b>每一类资源</b>都不超过。</p>${safeSteps({ ...s, needOf: i => need[i] })}${safeTable(s)}<p class="sum">${s.safe ? `存在安全序列 {${s.seq.map(P_).join(', ')}}，故系统是<b>安全</b>的。` : `剩余进程 ${s.stuck.map(P_).join('、')} 的 Need 都无法满足，找不到安全序列，系统<b>不安全</b>。`}</p></section>`;
   if (d.req) {
     const { p, v } = d.req, r = request(p, v, d.avail, d.alloc, d.max), rq = `Request<sub>${p}</sub>(${v.join(', ')})`;
     o += `<section class="sol-part"><h4>（3）${P_(p)} 请求 (${v.join(', ')})</h4><ol class="chk"><li>${rq} ${r.c1 ? '≤' : '&gt;'} Need<sub>${p}</sub>(${r.need[p].join(', ')})${r.c1 ? '' : '，请求超过所宣布的最大值，出错'}</li>`;
     if (r.c1) o += `<li>${rq} ${r.c2 ? '≤' : '&gt;'} Available(${d.avail.join(', ')})${r.c2 ? '' : '，资源不足，P' + p + ' 须等待'}</li>`;
     if (r.c1 && r.c2) {
-      o += `<li>试探分配：Allocation<sub>${p}</sub> = (${r.alloc2[p].join(', ')})，Need<sub>${p}</sub> = (${r.need2[p].join(', ')})，Available = (${r.avail2.join(', ')})</li><li>对新状态做安全性检查：</li></ol>${safeTable(r.s)}`;
+      o += `<li>试探分配：Allocation<sub>${p}</sub> = (${r.alloc2[p].join(', ')})，Need<sub>${p}</sub> = (${r.need2[p].join(', ')})，Available = (${r.avail2.join(', ')})</li><li>对新状态做安全性检查：</li></ol>${safeSteps({ ...r.s, needOf: i => r.need2[i] })}${safeTable(r.s)}`;
       o += `<p class="sum">${r.ok ? `找到安全序列 {${r.s.seq.map(P_).join(', ')}}，所以<b>能立即满足</b> ${P_(p)} 的请求。` : `找不到安全序列，新状态不安全，所以<b>不能立即满足</b>，${P_(p)} 等待，恢复原状态。`}</p>`;
     } else o += `</ol><p class="sum"><b>不能立即满足</b>。</p>`;
     o += '</section>';

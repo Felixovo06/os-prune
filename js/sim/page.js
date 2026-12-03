@@ -5,12 +5,13 @@ export function replace(refs, m, algo = 'fifo') {
   const slots = Array(m).fill(null), loaded = Array(m).fill(-1), used = Array(m).fill(-1);
   const cols = []; let faults = 0;
   refs.forEach((r, t) => {
-    let j = slots.indexOf(r), victim = null, fault = false;
+    let j = slots.indexOf(r), victim = null, fault = false, why = null;
     if (j >= 0) used[j] = t;
     else {
       fault = true; faults++;
       j = slots.indexOf(null);
       if (j < 0) {
+        why = slots.map((p, i) => ({ p, load: loaded[i], used: used[i], next: (n => n < 0 ? null : n)(refs.indexOf(p, t + 1)) }));
         if (algo === 'fifo') j = loaded.indexOf(Math.min(...loaded));
         else if (algo === 'lru') j = used.indexOf(Math.min(...used));
         else {
@@ -23,7 +24,7 @@ export function replace(refs, m, algo = 'fifo') {
       }
       slots[j] = r; loaded[j] = t; used[j] = t;
     }
-    cols.push({ ref: r, frames: [...slots], fault, victim, at: j });
+    cols.push({ ref: r, frames: [...slots], fault, victim, at: j, why });
   });
   return { cols, faults, rate: faults / refs.length };
 }
