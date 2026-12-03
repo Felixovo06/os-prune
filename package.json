@@ -1,0 +1,9 @@
+{
+ "name": "os-prune",
+ "private": true,
+ "type": "module",
+ "scripts": {
+  "test": "node tests/sim.mjs",
+  "stamp": "node stamp.js"
+ }
+}
