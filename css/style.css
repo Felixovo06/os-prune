@@ -447,8 +447,8 @@ figure svg rect { fill: var(--card); stroke: var(--line2); stroke-width: 1.2; }
 .sheet-tog { display: none; }
 .run-side { position: sticky; top: calc(var(--top) + 16px); padding: 18px; max-height: calc(100vh - var(--top) - 32px); overflow: auto; }
 .run-side h3 { font-size: 15px; margin-bottom: 12px; }
-.sheet { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; }
-.sheet button { aspect-ratio: 1; border-radius: 9px; border: 1px solid var(--line); background: var(--card); font-size: 12.5px; font-weight: 600; cursor: pointer; font-variant-numeric: tabular-nums; transition: all .15s; color: var(--ink2); }
+.sheet { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; padding: 4px; margin: -4px; }
+.sheet button { aspect-ratio: 1; min-width: 0; padding: 0; border-radius: 9px; border: 1px solid var(--line); background: var(--card); font-size: 12.5px; font-weight: 600; cursor: pointer; font-variant-numeric: tabular-nums; transition: all .15s; color: var(--ink2); }
 .sheet button:hover { border-color: var(--ink2); }
 .sheet button.bigq { border-style: dashed; border-color: var(--accent); }
 .sheet .ok { background: var(--ok); color: #fff; border-color: var(--ok); } .sheet .mid { background: var(--mid); color: #000; border-color: var(--mid); } .sheet .no { background: var(--no); color: #fff; border-color: var(--no); } .sheet .sel { background: var(--ink); color: var(--bg); border-color: var(--ink); }
@@ -516,7 +516,7 @@ body.immersive .top, body.immersive .foot { display: none; }
   .run { grid-template-columns: 1fr; }
   .run-side { position: fixed; left: 0; right: 0; bottom: 0; top: auto; z-index: 35; max-height: 70vh; border-radius: 24px 24px 0 0; transform: translateY(105%); transition: transform .35s var(--ease); box-shadow: 0 -10px 40px rgba(0,0,0,.2); padding-bottom: max(18px, env(safe-area-inset-bottom)); }
   .run-side.on { transform: none; }
-  .sheet { grid-template-columns: repeat(8, 1fr); }
+  .sheet { grid-template-columns: repeat(8, minmax(0, 1fr)); }
   .sheet-tog { display: inline-flex; }
   .run-bar { position: sticky; bottom: calc(68px + env(safe-area-inset-bottom)); background: color-mix(in srgb, var(--bg) 85%, transparent); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); padding: 10px 0; margin: 10px 0 0; z-index: 4; }
   body.exam-mode .run-bar { bottom: 0; }
