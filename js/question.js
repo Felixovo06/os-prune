@@ -9,6 +9,7 @@ const norm = s => String(s).toLowerCase().replace(/[\s（）()、，,。.．：:
 const match = (v, ans) => ans.split('|').some(a => norm(a) === norm(v) || (norm(v).length > 1 && norm(a).replace(/文件$|态$|性$/, '') === norm(v).replace(/文件$|态$|性$/, '')));
 const TYPE = { choice: '选择', fill: '填空', judge: '判断' };
 const wTag = q => q.w === 3 ? `<span class="q-w top">${q.set === 'review' || q.set === 'y2025' ? '原卷' : '原卷同考点'}${q.n >= 2 ? ` · 考过 ${q.n} 次` : ''}</span>` : q.w === 2 ? `<span class="q-w hot">考过 ${q.n} 次</span>` : '';
+const setName = q => q.set === 'tao' ? `期末题（${q.paper}）` : SETNAME[q.set];
 const SETNAME = { review: '复习题', y2025: '2025 真题', y2021: '2021 真题', lab: '实验测试', tao: '套卷', bank: '题库', cls: '经典问题', m1: '模拟卷一', m2: '模拟卷二', m3: '模拟卷三' };
 
 function selfRate(el, id, onPick) {
@@ -25,7 +26,7 @@ function starBtn(id) {
 /** 客观题 */
 export function renderQ(q, { mode = 'instant', index, onDone, meta = true } = {}) {
   const el = h('article', 'q card'); el.q = q; let res = '', revealed = false;
-  const head = h('div', 'q-h', `<span class="q-no">${index ? index : ''}</span><span class="q-tag">${TYPE[q.type]}</span>${wTag(q)}${meta ? `<span class="q-meta">${CH[q.ch]} · ${SETNAME[q.set]}</span>` : ''}`); head.append(starBtn(q.id));
+  const head = h('div', 'q-h', `<span class="q-no">${index ? index : ''}</span><span class="q-tag">${TYPE[q.type]}</span>${wTag(q)}${meta ? `<span class="q-meta">${CH[q.ch]} · ${setName(q)}</span>` : ''}`); head.append(starBtn(q.id));
   const text = q.type === 'fill' ? q.q.replace(/（\s*）/g, () => '<span class="blank"></span>') : q.q;
   el.append(head, h('div', 'q-t', text));
   const ex = h('div', 'q-ex'), body = h('div', 'q-b'); el.append(body, ex);
@@ -68,7 +69,7 @@ export function renderQ(q, { mode = 'instant', index, onDone, meta = true } = {}
 /** 大题 */
 export function renderBig(b, { mode = 'instant', index, onDone } = {}) {
   const el = h('article', 'q big card'); el.q = b; let res = '', open = false;
-  const head = h('div', 'q-h', `<span class="q-no">${index || ''}</span><span class="q-tag big">${KINDS[b.kind].name}</span><span class="q-meta">${b.pts ? `${b.pts} 分 · ` : ''}${SETNAME[b.set]}</span>`); head.append(starBtn(b.id));
+  const head = h('div', 'q-h', `<span class="q-no">${index || ''}</span><span class="q-tag big">${KINDS[b.kind].name}</span><span class="q-meta">${b.pts ? `${b.pts} 分 · ` : ''}${setName(b)}</span>`); head.append(starBtn(b.id));
   el.append(head, h('h3', 'q-title', b.title), h('div', 'q-t', b.prompt));
   if (b.table) el.append(h('div', 'q-fig', b.table));
   if (b.fig && !b.hideFig) el.append(h('div', 'q-fig', precFig(b.data.nodes, b.data.edges)));
