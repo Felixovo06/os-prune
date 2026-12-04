@@ -1,6 +1,6 @@
 import { h, esc, btn, link, icon, ring, shuffle, reduced } from './ui.js';
 import * as store from './store.js';
-import { Q, CH, SETS, byId } from './data/bank.js';
+import { Q, CH, SETS, byId, byWeight } from './data/bank.js';
 import { BIG, KINDS } from './data/big.js';
 import { LEARN } from './data/learn.js';
 import { HOWTO } from './data/howto.js';
@@ -17,10 +17,10 @@ const opKeys = ONEPAGE.flatMap(g => g.items.map(([t]) => g.g + '/' + t));
 const KORDER = ['sched', 'disk', 'addr', 'group', 'pv', 'banker', 'page'];
 const bigOf = k => BIG.filter(b => b.kind === k);
 
-/* 模拟卷：客观题从套卷精选和题库中按章节均匀抽取，三份互不重复 */
+/* 模拟卷：客观题从套卷精选和题库中先抽考过次数多的，三份互不重复 */
 const chOrder = Object.keys(CH), byCh = (a, b) => chOrder.indexOf(a.ch) - chOrder.indexOf(b.ch);
 const NEED = { choice: 20, fill: 10, judge: 10 };
-const pickBank = (t, k) => { const pool = Q.filter(q => (q.set === 'tao' || q.set === 'bank') && q.type === t).sort(byCh), n = NEED[t], out = []; for (let j = 0; j < n; j++) out.push(pool[Math.floor((3 * j + k) * pool.length / (3 * n))]); return out; };
+const pickBank = (t, k) => Q.filter(q => (q.set === 'tao' || q.set === 'bank') && q.type === t).sort((a, b) => byWeight(a, b) || byCh(a, b)).slice(0, 3 * NEED[t]).filter((_, i) => i % 3 === k).sort(byCh);
 export const EXAMS = [
   { id: 'm1', name: '模拟卷一', sub: '银行家算法', qs: [...pickBank('choice', 0), ...pickBank('fill', 0), ...pickBank('judge', 0), ...BIG.filter(b => b.set === 'm1')] },
   { id: 'm2', name: '模拟卷二', sub: '页面置换', qs: [...pickBank('choice', 1), ...pickBank('fill', 1), ...pickBank('judge', 1), ...BIG.filter(b => b.set === 'm2')] },
@@ -54,7 +54,7 @@ function home() {
 
   const s3 = h('section', 'sec'); s3.append(sec('整卷练习', `<a href="#/exam">模拟考试${icon('right')}</a>`));
   const papers = h('div', 'papers');
-  [['review', SETS.review.name, '30 选择 · 24 填空 · 9 应用题'], ['y2025', SETS.y2025.name, '真题 · 含 5 道应用题'], ['y2021', SETS.y2021.name, '真题 · 含 5 道应用题'], ['lab', SETS.lab.name, '实验占选择 2、填空 2、判断 2'], ['tao', SETS.tao.name, '历年期末题 · 已去重']].forEach(([id, n, s]) => { const ids2 = ALL.filter(q => q.set === id).map(q => q.id), pr = store.progress(ids2); papers.append(link(`#/set/${id}`, `${ring(pr.ok, pr.all, 58)}<span><b>${n}</b><small>${s}</small><small>${pr.done} / ${pr.all} 题</small></span>`, 'paper card')); });
+  [['hot', HOT.name, '权重最高的题先刷'], ['review', SETS.review.name, '30 选择 · 24 填空 · 9 应用题'], ['y2025', SETS.y2025.name, '真题 · 含 5 道应用题'], ['y2021', SETS.y2021.name, '真题 · 含 5 道应用题'], ['lab', SETS.lab.name, '实验占选择 2、填空 2、判断 2'], ['tao', SETS.tao.name, '历年期末题 · 已去重']].forEach(([id, n, s]) => { const ids2 = (id === 'hot' ? hotQs() : ALL.filter(q => q.set === id)).map(q => q.id), pr = store.progress(ids2); papers.append(link(`#/set/${id}`, `${ring(pr.ok, pr.all, 58)}<span><b>${n}</b><small>${s}</small><small>${pr.done} / ${pr.all} 题</small></span>`, 'paper card')); });
   EXAMS.slice(0, 3).forEach(e => { const r = store.examRec(e.id); papers.append(link(`#/exam/${e.id}`, `<span class="score-b">${r ? `<b>${r.got}</b><small>/100</small>` : `<b>—</b>`}</span><span><b>${e.name}</b><small>应用题第五题：${e.sub}</small><small>${r ? '最高分 ' + r.best : '限时 120 分钟'}</small></span>`, 'paper card')); });
   s3.append(papers); main.append(s3);
 }
@@ -177,20 +177,22 @@ function runner(qs, { exam = null, title = '' } = {}) {
   return g;
 }
 function filterBar(qs, start) {
-  const F = { all: ['全部', () => true], todo: ['没做过', q => !store.status(q.id)], bad: ['不会或模糊', q => ['no', 'mid'].includes(store.status(q.id))], choice: ['选择', q => q.type === 'choice'], fill: ['填空', q => q.type === 'fill'], judge: ['判断', q => q.type === 'judge'], big: ['应用题', q => !!q.kind] };
+  const F = { all: ['全部', () => true], todo: ['没做过', q => !store.status(q.id)], bad: ['不会或模糊', q => ['no', 'mid'].includes(store.status(q.id))], hot: ['高权重', q => q.w >= 2], choice: ['选择', q => q.type === 'choice'], fill: ['填空', q => q.type === 'fill'], judge: ['判断', q => q.type === 'judge'], big: ['应用题', q => !!q.kind] };
   const chips = h('div', 'chips'), box = h('div', 'run-box'); let cur = 'all';
   const go = k => { cur = k; chips.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.k === k)); const list = qs.filter(F[k][1]); cleanup?.(); box.replaceChildren(list.length ? runner(list, { title: start }) : h('p', 'empty', '这一类没有题了。')); };
-  Object.entries(F).forEach(([k, [t, f]]) => { const n = qs.filter(f).length; if (!n && k !== 'all') return; const b = btn(`${t}<small>${n}</small>`, () => go(k), 'chip'); b.dataset.k = k; chips.append(b); });
+  Object.entries(F).forEach(([k, [t, f]]) => { const n = qs.filter(f).length; if ((!n || (k === 'hot' && n === qs.length)) && k !== 'all') return; const b = btn(`${t}<small>${n}</small>`, () => go(k), 'chip'); b.dataset.k = k; chips.append(b); });
   main.append(chips, box); go(cur);
 }
+const HOT = { name: '高权重必刷', sub: '复习题和 2025 卷原题、同考点题，以及历年考过两次以上的题' };
+const hotQs = () => Q.filter(q => q.w >= 2).sort(byWeight);
 function practiceSet(id) {
-  const s = SETS[id]; if (!s) return notFound();
-  const qs = ALL.filter(q => q.set === id).sort((a, b) => (a.kind ? 1 : 0) - (b.kind ? 1 : 0)), p = store.progress(qs.map(q => q.id));
+  const s = id === 'hot' ? HOT : SETS[id]; if (!s) return notFound();
+  const qs = id === 'hot' ? hotQs() : ALL.filter(q => q.set === id).sort((a, b) => (a.kind ? 1 : 0) - (b.kind ? 1 : 0)), p = store.progress(qs.map(q => q.id));
   main.append(head(s.name, `${qs.length} 题 · 做过 ${p.done} · 会了 ${p.ok}`, '按套刷'));
   filterBar(qs, s.name);
 }
 function practiceCh(id) {
-  if (!CH[id]) return notFound(); const qs = Q.filter(q => q.ch === id), p = store.progress(qs.map(q => q.id));
+  if (!CH[id]) return notFound(); const qs = Q.filter(q => q.ch === id).sort(byWeight), p = store.progress(qs.map(q => q.id));
   main.append(head(CH[id], `${qs.length} 题 · 做过 ${p.done} · 会了 ${p.ok}`, '按章刷'));
   const back = link(`#/learn/${id}`, icon('book') + '<span>先看这一章的讲解</span>', 'btn ghost sm'); main.append(back);
   filterBar(qs, CH[id]);
@@ -202,7 +204,7 @@ function practiceHub() {
   top.append(link('#/feed', `<span class="m-ic">${icon('play')}</span><b>抖题</b><small>一屏一题上下滑，没做过和做错的先出现</small>`, 'mode card hot'), link('#/wrong', `<span class="m-ic">${icon('mark')}</span><b>错题本</b><small>${store.wrongIds().length} 道待复习</small>`, 'mode card'), link('#/exam', `<span class="m-ic">${icon('exam')}</span><b>模拟考试</b><small>限时 120 分钟，交卷出分</small>`, 'mode card'));
   main.append(top);
   const s = h('section', 'sec'); s.append(sec('按套', `<span class="soft small">共 ${all} 题 · 会了 ${p.ok}</span>`)); const pp = h('div', 'papers');
-  Object.entries(SETS).forEach(([id, x]) => { const ids = ALL.filter(q => q.set === id).map(q => q.id), pr = store.progress(ids); pp.append(link(`#/set/${id}`, `${ring(pr.ok, pr.all, 58)}<span><b>${x.name}</b><small>${x.sub}</small><small>${pr.done} / ${pr.all} 题</small></span>`, 'paper card')); });
+  [['hot', HOT], ...Object.entries(SETS)].forEach(([id, x]) => { const ids = (id === 'hot' ? hotQs() : ALL.filter(q => q.set === id)).map(q => q.id), pr = store.progress(ids); pp.append(link(`#/set/${id}`, `${ring(pr.ok, pr.all, 58)}<span><b>${x.name}</b><small>${x.sub}</small><small>${pr.done} / ${pr.all} 题</small></span>`, 'paper card')); });
   s.append(pp); main.append(s);
   const s2 = h('section', 'sec'); s2.append(sec('按章')); const g = h('div', 'chs grid compact');
   LEARN.forEach((c, i) => { const ids = Q.filter(q => q.ch === c.id).map(q => q.id), pr = store.progress(ids); g.append(link(`#/ch/${c.id}`, `<span class="ch-n">${String(i + 1).padStart(2, '0')}</span><b>${c.name}</b><span class="ch-f"><span>${pr.ok} / ${pr.all}</span><span class="mini"><i style="width:${pr.all ? pr.ok / pr.all * 100 : 0}%"></i></span></span>`, 'ch card')); });
@@ -218,7 +220,7 @@ function wrong() {
 function feed() {
   document.body.classList.add('immersive');
   const pool = Q.filter(q => !['ok'].includes(store.status(q.id)));
-  const order = [...shuffle(pool.filter(q => store.status(q.id))), ...shuffle(pool.filter(q => !store.status(q.id)))];
+  const order = [...shuffle(pool.filter(q => store.status(q.id))).sort((a, b) => b.w - a.w), ...shuffle(pool.filter(q => !store.status(q.id))).sort((a, b) => b.w - a.w)];
   const list = order.length ? order : shuffle(Q);
   const f = h('div', 'feed'), top = h('div', 'feed-top'), n = h('span', 'num');
   top.append(link('#/practice', icon('left') + '<span>退出</span>', 'fb'), n, btn(icon('shuffle') + '<span>换一批</span>', () => route(), 'fb'));

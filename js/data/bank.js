@@ -13,6 +13,8 @@ export const CH = {
   lab: '实验',
 };
 
+import { FREQ, SAME_TOP } from './freq.js';
+
 export const SETS = {
   review: { name: '期末复习题', sub: '30 选择 · 24 填空' },
   y2025: { name: '2025–2026 秋季 A 卷', sub: '20 选择 · 10 填空 · 10 判断' },
@@ -668,4 +670,8 @@ const lab = [
 
 review.forEach(q => q.set = 'review'); y2025.forEach(q => q.set = 'y2025'); y2021.forEach(q => q.set = 'y2021'); lab.forEach(q => q.set = 'lab'); bank.forEach(q => q.set = 'bank'); tao.forEach(q => q.set = 'tao');
 export const Q = [...review, ...y2025, ...y2021, ...lab, ...tao, ...bank];
+/* 权重：期末复习题、2025 卷原题及同考点题最高（3），历年考过两次及以上的次之（2） */
+const TOPSET = new Set(SAME_TOP);
+Q.forEach(q => { q.n = FREQ[q.id] || 1; q.w = q.set === 'review' || q.set === 'y2025' ? 3 : TOPSET.has(q.id) ? 3 : q.n >= 2 ? 2 : 1; });
+export const byWeight = (a, b) => b.w - a.w || b.n - a.n;
 export const byId = Object.fromEntries(Q.map(q => [q.id, q]));
