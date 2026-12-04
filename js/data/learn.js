@@ -53,7 +53,7 @@ export const LEARN = [
     ],
   },
   {
-    id: 'sync', name: '同步与通信', one: '临界区、信号量四代、P/V 经典问题、管程、进程通信', tag: 'PV 大题必考 · 选择 · 填空',
+    id: 'sync', name: '同步与通信', one: '临界区、信号量四代、P/V 经典问题、管程、进程通信', tag: 'PV 大题第 5 题 · 选择 · 填空',
     sec: [
       ['临界资源与同步规则', `<p>一次仅允许一个进程使用的资源叫<mark>临界资源</mark>；进程中访问临界资源的那段代码叫<mark>临界区</mark>。</p>
 <p>进程之间有两种制约关系：<b>间接相互制约</b>（共享同一临界资源，如打印机，表现为<mark>互斥</mark>）和<b>直接相互制约</b>（相互合作，一个要等另一个的结果，如输入进程与计算进程，表现为<mark>同步</mark>）。</p>
@@ -80,7 +80,7 @@ export const LEARN = [
     ],
   },
   {
-    id: 'sched', name: '调度与死锁', one: '三级调度、评价指标、六种调度算法、死锁四条件、银行家', tag: '调度大题必考 · 银行家三选一',
+    id: 'sched', name: '调度与死锁', one: '三级调度、评价指标、六种调度算法、死锁四条件、银行家', tag: '调度大题第 1 题 · 选择 · 填空',
     sec: [
       ['调度的层次与目标', `<p>高级调度 = <b>作业调度</b>；中级调度 = 内存调度（对换）；低级调度 = <b>进程调度</b>（频率最高）。</p>
 <p>共同目标：资源利用率、<mark>公平性</mark>（诸进程获得合理 CPU 时间，不发生饥饿）、平衡性、策略强制执行。批处理：平均周转时间短、<mark>吞吐量</mark>高（单位时间完成的作业数）、处理机利用率高。分时：响应时间快、均衡性。实时：截止时间保证、可预测性。</p>
@@ -110,7 +110,7 @@ export const LEARN = [
     ],
   },
   {
-    id: 'mem', name: '存储器管理', one: '装入与链接、连续分配、分页分段、地址变换', tag: '地址变换大题必考 · 选择 · 填空',
+    id: 'mem', name: '存储器管理', one: '装入与链接、连续分配、分页分段、地址变换', tag: '地址变换 · 选择 · 填空',
     sec: [
       ['程序的装入和链接', `<p>用户程序要运行：<b>编译</b>（源程序 → 若干个<mark>目标模块</mark>）→ <b>链接</b>（目标模块 + 库函数 → 一个完整的<mark>装入模块</mark>）→ <b>装入</b>（装入模块装入<b>内存</b>）。</p>
 <div class="tw"><table class="t"><thead><tr><th>装入方式</th><th>地址变换时机</th></tr></thead><tbody><tr><td>绝对装入</td><td>编译时就产生绝对地址</td></tr><tr><td>可重定位装入</td><td>装入时一次完成（<b>静态重定位</b>）</td></tr><tr><td>动态运行时装入</td><td>程序执行时（<b>动态重定位</b>，靠重定位寄存器）</td></tr></tbody></table></div>
@@ -134,7 +134,7 @@ export const LEARN = [
     ],
   },
   {
-    id: 'vm', name: '虚拟存储器', one: '局部性、特征、请求页表、缺页中断、置换算法、抖动', tag: '页面置换三选一 · 选择 · 填空',
+    id: 'vm', name: '虚拟存储器', one: '局部性、特征、请求页表、缺页中断、置换算法、抖动', tag: '快表 + 缺页大题第 3 题 · 选择 · 填空',
     sec: [
       ['基本概念', `<p>理论基础：<mark>局部性原理</mark>（时间局部性、空间局部性）。虚拟存储器是具有请求调入和置换功能、能从逻辑上扩充内存容量的存储器系统。</p>
 <p>特征：<mark>多次性、对换性、虚拟性</mark>（以离散分配为基础）。“一次性”“驻留性”是传统存储管理的特征。</p>
@@ -155,7 +155,7 @@ export const LEARN = [
     ],
   },
   {
-    id: 'io', name: '输入输出系统', one: '设备控制器、四种 I/O 控制方式、DMA、通道、缓冲、SPOOLing、磁盘调度', tag: '磁盘调度三选一 · 选择 · 填空 · 判断',
+    id: 'io', name: '输入输出系统', one: '设备控制器、四种 I/O 控制方式、DMA、通道、缓冲、SPOOLing、磁盘调度', tag: '磁盘调度大题第 2 题 · 选择 · 填空 · 判断',
     sec: [
       ['设备与控制器', `<p>按使用特性：<b>存储设备</b>（磁盘、光盘、磁带）和 <b>I/O 设备</b>（键盘、鼠标、显示器、打印机）。按共享属性：独占、共享、虚拟设备。</p>
 <p><mark>设备控制器</mark>由三部分组成：<b>设备控制器与处理机的接口、设备控制器与设备的接口、I/O 逻辑</b>。</p>`],
@@ -206,7 +206,7 @@ export const LEARN = [
     ],
   },
   {
-    id: 'disk', name: '磁盘存储器管理', one: '外存分配、空闲空间管理、位示图、成组链接', tag: '成组链接大题必考 · 选择',
+    id: 'disk', name: '磁盘存储器管理', one: '外存分配、空闲空间管理、位示图、成组链接', tag: '成组链接大题第 4 题 · 选择',
     sec: [
       ['外存分配方式', `<div class="tw"><table class="t"><thead><tr><th>方式</th><th>优点</th><th>缺点</th></tr></thead><tbody>
 <tr><td>连续分配</td><td>顺序访问容易、速度快</td><td>要连续空间，有外部碎片，不便增长</td></tr>
@@ -223,19 +223,114 @@ export const LEARN = [
     ],
   },
   {
-    id: 'lab', name: '实验', one: 'Linux 0.11、VS Code 调试快捷键、openEuler', tag: '选择 · 填空 · 判断',
+    id: 'lab', name: '实验', one: 'Linux 0.11 内核实验：环境与调试、启动、进程创建、地址映射、proc 文件系统、openEuler', tag: '选择 2 · 填空 2 · 判断 2',
     sec: [
-      ['实验环境', `<p>实验在 <mark>Visual Studio Code</mark> 中编辑、编译、调试 <b>Linux 0.11</b> 内核；最后一次实验使用的操作系统是 <mark>openEuler</mark>。</p>`],
+      ['今年怎么考', `<p>实验在客观题里占的比例比往年大得多：<mark>选择 2 道、填空 2 空、判断 2 道</mark>，其中约 2 道考<b>操作</b>（菜单、快捷键、命令）。内容全部和 <b>Linux 0.11 内核实验</b>有关。</p>
+<p>本学期做过的实验（平台上已提交的）：</p>
+<div class="tw"><table class="t"><thead><tr><th>课上</th><th>教程</th><th>内容</th></tr></thead><tbody>
+<tr><td>第一讲</td><td>实验一</td><td>实验环境的使用：VSCode、生成和调试内核、应用程序项目、Linux 命令、vi</td></tr>
+<tr><td>第二讲</td><td>实验二</td><td>操作系统的启动：BIOS → bootsect → setup → head.s → start</td></tr>
+<tr><td>第三讲</td><td>实验五</td><td>进程的创建：fork、getpid、wait、task 数组、current</td></tr>
+<tr><td>第四讲</td><td>实验八</td><td>地址映射与内存共享：物理页、段选择符、段描述符、二级页表</td></tr>
+<tr><td>第五讲</td><td>实验十一</td><td>proc 文件系统的实现：psinfo 节点</td></tr>
+<tr><td>第六讲</td><td>—</td><td>openEuler：安装、建目录、写 txt 文件</td></tr></tbody></table></div>
+<p class="tip">测试题爱考“描述错的那一项”：把 Linux 0.11 换成 Windows、把 NASM 换成 MASM、把 F5 换成 Ctrl+F5、把“顶部中间”换成别的位置。读题时逐字对照下面的原话。</p>`],
+      ['实验环境与平台', `<ul><li>实验用的操作系统是 <mark>Linux 0.11</mark>：Linus Torvalds 1991 年开始编写；基于 <b>Intel X86</b> 硬件平台；开放全部源代码，有中英文注释；架构简单但覆盖了重要的操作系统概念。主要用 <b>C 语言</b>，引导和加载部分有少量汇编。</li>
+<li>编程环境是为 Linux 0.11 定制的 <mark>VSCode</mark>（Visual Studio Code）：解压到 <b>64 位 Windows 7 / Windows 10</b> 的本地目录即可用（路径不要有中文和空格），无需安装；另需单独安装 <b>Python（3.8 及以上）</b>和 <b>Git（2.18 及以上）</b>。里面集成了 <b>Make、GCC、NASM、GDB、Bochs</b>。<br><small>原版 VSCode 能在 Windows、Linux、macOS 上运行；但实验用的定制版只在 Windows 上用。</small></li>
+<li><mark>Bochs</mark> 是用 C++ 写的开源 IA-32（x86）PC <b>模拟器</b>，完全用软件模拟 CPU、I/O 设备和 BIOS，准确地说是<b>仿真器</b>（Emulator）而不是虚拟机；能从 CPU 加电后的第一条指令开始调试，所以能调试 BIOS 和引导程序。</li>
+<li>实验平台网址：<mark>https://www.bj-jc.com.cn</mark>。在平台“课程 → 任务”里<b>领取任务</b>，得到个人项目；复制项目 URL 后克隆到本地。</li>
+<li>用 VSCode 打开内核项目后，会在<mark>顶部中间</mark>弹出登录平台的提示框，登录后才能用为 Linux 0.11 定制的功能。</li></ul>`],
+      ['VSCode 常用操作', `<div class="tw"><table class="t"><thead><tr><th>要做的事</th><th>怎么操作</th></tr></thead><tbody>
+<tr><td>克隆项目</td><td>View → <b>Command Palette...</b>（命令面板在顶部中间）→ 输入 Git → <b>Git: Clone</b> → 粘贴 URL → 自动打开“选择文件夹”窗口 → 选文件夹 → 输入用户名、密码 → 右下角提示完成，点 open</td></tr>
+<tr><td>看项目文件</td><td>左侧“<b>文件资源管理器</b>”窗口；右键 → Reveal in File Explorer 用 Windows 资源管理器打开</td></tr>
+<tr><td>生成项目</td><td>Terminal → <b>Run Build Task...</b> → 选“<b>生成项目</b>”；成功提示 <code>Build Linux 0.11 success!</code>（应用程序项目是 <code>Build Linux 0.11 app success!</code>）</td></tr>
+<tr><td>定位编译错误</td><td>TERMINAL 窗口按住 <kbd>Ctrl</kbd> 点错误行的文件路径；或在 PROBLEMS 窗口选错误</td></tr>
+<tr><td>不调试运行</td><td>Run Build Task → “<b>Bochs 运行（不调试）</b>”（练命令时用，速度最快）</td></tr>
+<tr><td>调试引导程序</td><td>Run Build Task → “<b>Bochs 命令调试</b>”：弹出 Display 和 Console 两个窗口</td></tr>
+<tr><td>看软盘 B 的文件</td><td>Run Build Task → “打开 floppyb.img”（Floppy Editor）</td></tr>
+<tr><td>提交作业</td><td>Run Build Task → “<b>提交作业</b>”，自动 commit 和 push；也可在“Git 源代码版本控制”（View → SCM）窗口提交</td></tr>
+<tr><td>可视化视图</td><td>命令面板输入 <b>Lab: New Visualizer View</b>，右侧弹出视图，顶部输入 <code>#task</code>、<code>#sched</code>、<code>#pm</code>、<code>#gdt</code>、<code>#vm2</code></td></tr>
+<tr><td>代码导航</td><td>右键 Go to Definition（定义）/ Go to Declaration（声明）/ Go to References（所有引用）</td></tr></tbody></table></div>`],
       ['调试快捷键', `<div class="keys-grid">
-<div><kbd>F5</kbd><span>开始调试（“Run” 菜单 → “Start Debugging”）；暂停后按它继续运行</span></div>
-<div><kbd>F10</kbd><span>单步跳过（Step Over，逐过程）：遇到函数调用不进入</span></div>
-<div><kbd>F11</kbd><span>单步进入（Step Into，逐语句）：进入被调用的函数内部</span></div>
-<div><kbd>Shift</kbd>+<kbd>F11</kbd><span>单步跳出（Step Out）：执行完当前函数并返回调用处</span></div>
-<div><kbd>F9</kbd><span>在当前行添加 / 取消断点</span></div>
-<div><kbd>Shift</kbd>+<kbd>F5</kbd><span>停止调试</span></div>
-<div><kbd>Ctrl</kbd>+<kbd>F5</kbd><span>不调试直接运行</span></div>
+<div><kbd>F5</kbd><span>启动调试（Run → Start Debugging）；中断后按它继续运行（Continue）</span></div>
+<div><kbd>F10</kbd><span>Step Over，<b>逐过程</b>：执行当前行，不进入函数</span></div>
+<div><kbd>F11</kbd><span>Step Into，<b>逐语句</b>：进入被调用的函数</span></div>
+<div><kbd>Shift</kbd>+<kbd>F11</kbd><span>Step Out：跳出当前函数，回到上级函数</span></div>
+<div><kbd>Shift</kbd>+<kbd>F5</kbd><span>停止调试（还要手动关闭 Bochs 的 Console 窗口，先后不限）</span></div>
 </div>
-<p class="tip"><b>vi</b> 是 Linux 下的文本编辑器，不是断点命令。</p>`],
+<ul><li>添加断点：在代码行<b>行号左侧点鼠标左键</b>。启动调试后，Bochs 开始运行<b>软盘镜像 A</b> 中的 Linux 0.11；在断点行左侧出现<mark>黄色箭头</mark>，表示下一条要执行的就是这行。</li>
+<li>在 CALL STACK 中双击上层函数，编辑器出现<b>绿色箭头</b>指向调用处；此时 WATCH 里下层函数的局部变量无法计算。</li>
+<li>看变量：鼠标悬停；或选中变量名右键 <b>Add to Watch</b>，在 WATCH 中随时查看。</li>
+<li>条件断点：右键断点 → <b>Edit Breakpoint</b>，输入布尔表达式；表达式有语法错误时断点变成空心圆环。</li>
+<li>应用程序（aout 格式）<b>不能</b>按 F5 调试，不能加断点，只能运行看结果。</li></ul>`],
+      ['生成出来的文件', `<ul><li><code>boot/bootsect.asm</code> → <b>bootsect.bin</b>（软盘引导扇区程序，512 字节）</li>
+<li><code>boot/setup.asm</code> → <b>setup.bin</b>（加载程序）</li>
+<li><code>boot/head.s</code> 和其它源文件 → <b>linux011.bin</b>（内核）</li></ul>
+<p>bootsect.bin、setup.bin 在 <b>boot 文件夹</b>，linux011.bin 在<b>根目录</b>。三个文件写入 1.44MB 的软盘镜像 <mark>floppya.img</mark>，启动时装入 Bochs 的软盘驱动器 A，从 A 引导。</p>
+<p>应用程序项目：<code>linuxapp.c</code> 生成 <b>linuxapp.exe</b>（<b>aout 格式</b>，不能在 Windows 里运行），自动写入 <b>floppyb.img</b>。在 Linux 0.11 中用 <code>mcopy b:linuxapp.exe linuxapp</code> 拷到硬盘，<code>chmod +x linuxapp</code> 加执行权限后运行。</p>
+<p>原版 Linux 0.11 的改进：内核改用 Windows 的 <b>PE 格式</b>（能被新版 GDB 调试）；引导和加载程序改用 <b>NASM</b> 汇编（原版是 AT&amp;T 汇编）；GCC 1.40 移植到 Windows；修复了 chmod、mkdir、rm 等命令和 strcmp、strcpy 的 Bug。</p>`],
+      ['Bochs 调试命令', `<div class="tw"><table class="t"><thead><tr><th>命令</th><th>作用</th></tr></thead><tbody>
+<tr><td><code>c</code></td><td>继续执行，遇到下一个断点中断</td></tr>
+<tr><td><code>s</code> / <code>n</code></td><td>逐指令（会进入子程序） / 逐过程</td></tr>
+<tr><td><code>q</code></td><td>结束调试</td></tr>
+<tr><td><code>vb seg:off</code></td><td>在<b>逻辑地址</b>（段:偏移）处加断点，例如 <code>vb 0x0000:0x7c00</code></td></tr>
+<tr><td><code>pb addr</code></td><td>在<b>物理地址</b>处加断点</td></tr>
+<tr><td><code>d n</code> / <code>info break</code></td><td>删除第 n 个断点 / 列出所有断点</td></tr>
+<tr><td><code>r</code> / <code>sreg</code> / <code>creg</code></td><td>通用寄存器 / 段寄存器 / 控制寄存器（CR3 = 页目录物理地址）</td></tr>
+<tr><td><code>x /nuf seg:off</code></td><td>显示逻辑地址处的内存</td></tr>
+<tr><td><code>xp /nuf addr</code></td><td>显示<b>物理地址</b>处的内存，如 <code>xp /1024b 0x0000</code></td></tr>
+<tr><td><code>calc ds:0x3004</code></td><td>把逻辑地址换算成线性地址</td></tr>
+<tr><td><code>u /n</code></td><td>反汇编当前位置开始的 n 条指令</td></tr>
+<tr><td><code>setpmem addr 4 0</code></td><td>修改物理内存（实验八用它把变量 i 改成 0）</td></tr></tbody></table></div>
+<p class="tip">常考：调试启动过程的常用命令是 <b>vb</b>。<code>xp</code> 是看内存的，不是看寄存器的；printf、chmod、ls 都不是 Bochs 命令。</p>`],
+      ['Linux 命令与 vi', `<div class="tw"><table class="t"><thead><tr><th>命令</th><th>作用</th></tr></thead><tbody>
+<tr><td><code>ls</code></td><td>显示目录；<code>ls -l</code> 长格式（权限、链接数、属主、大小、时间）</td></tr>
+<tr><td><code>cp</code> / <code>mv</code> / <code>rm</code></td><td>复制 / <b>移动</b> / 删除（<code>-r</code> 删目录）</td></tr>
+<tr><td><code>mkdir</code> / <code>rmdir</code></td><td>创建 / 删除目录</td></tr>
+<tr><td><code>pwd</code> / <code>cd</code></td><td>显示 / 改变工作目录</td></tr>
+<tr><td><code>cat</code></td><td>显示文本文件内容</td></tr>
+<tr><td><code>chmod +x app</code></td><td>给 app 加<b>可执行</b>权限（u 属主、g 同组、o 其他、a 所有）</td></tr>
+<tr><td><code>sync</code></td><td>把主存缓冲区的数据<b>写入磁盘</b>；修改磁盘数据后必须执行，否则关虚拟机会丢</td></tr>
+<tr><td><code>gcc main.c -o app</code></td><td>编译生成可执行文件 app（GCC 1.40，只支持 <code>/* */</code> 注释，局部变量要在函数开头定义）</td></tr>
+<tr><td><code>make</code> / <code>make clean</code></td><td>按 makefile 构建 / 清理；命令行必须用 <b>Tab</b> 缩进，否则报 missing separator</td></tr>
+<tr><td><code>mcopy</code></td><td>在软盘 B 和硬盘之间拷文件</td></tr>
+<tr><td><code>df</code> / <code>du</code> / <code>echo</code></td><td>文件空间使用 / 文件占用空间 / 显示字符串</td></tr>
+<tr><td><code>clear</code></td><td>Linux 0.11 没实现，用 <kbd>Ctrl</kbd>+<kbd>L</kbd> 清屏</td></tr></tbody></table></div>
+<p><mark>vi</mark> 是 Linux 最基本的文本编辑器（vim 是增强版，要另装）。<b>3 种模式</b>：命令模式、插入模式、末行模式。进 vi 先是命令模式；按 <code>i</code>（或 a、o）进插入模式，<kbd>Esc</kbd> 回命令模式；按 <code>:</code> <code>/</code> <code>?</code> 进末行模式。<code>:wq</code> 保存退出，<code>:w</code> 只保存，<code>:q!</code> 不保存退出；<code>dd</code> 删一行，<code>x</code> 删一个字符。</p>
+<p>命令行里按 <kbd>Tab</kbd> 自动补全，上下箭头翻历史命令。</p>`],
+      ['实验二：操作系统的启动', `<p>实验目的：跟踪调试 <b>Linux 0.11</b> 在 PC 机上从 CPU 加电到完成初始化的过程；查看启动后的状态和行为。（不是 Windows。）</p>
+<ol><li><b>BIOS</b>：CPU 加电后执行 BIOS 第一条指令（逻辑地址 <code>f000:fff0</code>，指令 <code>jmpf 0xf000:e05b</code>），自检和初始化，把<b>中断向量表</b>放到内存地址 <mark>0x0000</mark> 开始处，再把软盘 A 的引导扇区（512 字节）加载到 <mark>0x7C00</mark> 并执行。</li>
+<li><b>bootsect</b>（<b>NASM</b> 汇编，生成 bootsect.bin，写入软盘 0 号扇区）：先把自己复制到 <mark>0x90000</mark>；把 setup（1 号扇区起的 4 个扇区）加载到 <b>0x90200</b>；显示 “Loading system…”；把内核 linux011.bin 加载到 <b>0x10000</b>；跳到 setup。</li>
+<li><b>setup</b>（NASM）：用 BIOS 中断读机器参数放到 0x90000 起；把内核从 0x10000 <b>移动到 0x00000</b>；加载 idtr，开启 A20 地址线，重新编程 8259A；最后<b>进入保护模式</b>，跳转到 0:0（<code>jmp 8:0</code>，8 已是保护模式的段选择符）即 head.s。</li>
+<li><b>head.s</b>（<b>AT&amp;T</b> 汇编）：加载段寄存器，重新设置 IDT（256 项都指向哑中断 ignore_int），设置页表；用 <code>ret</code> 把栈中 start 的地址弹到 EIP，跳进 <code>init/main.c</code> 的 <mark>start</mark> 函数。</li></ol>
+<ul><li>引导扇区最后两个字节是魔数 <b>0x55、0xAA</b>（源码 <code>dw 0xAA55</code>，Little-endian），BIOS 据此判断可以引导。</li>
+<li>NASM 汇编中 <code>$</code> 表示<b>当前所在地址</b>。<code>bootsect.lst</code> 列表文件给出每条指令的行号、偏移、机器码。</li>
+<li>Linux 0.11 启动时执行的第一个内核函数是 <code>start</code>。内核初始化过程较复杂，实验指导书<b>只做总体介绍</b>。</li></ul>`],
+      ['实验五：进程的创建', `<ul><li>创建进程的系统调用是 <mark>fork</mark>，返回值类型是 <b>int</b>：<b>调用一次，返回两次</b>——父进程中返回子进程的 PID，子进程中返回 <b>0</b>。子进程与父进程执行同样的代码，但有自己的数据空间。</li>
+<li><code>int getpid(void)</code> 获取当前进程的进程号；<code>wait(NULL)</code> 让父进程阻塞，等子进程退出后再继续。</li>
+<li>Linux 0.11 最多同时存在 <b>64</b> 个进程；第一个进程“手工”建立，其余都由 fork 创建。进程表是 <mark>task</mark> 数组（kernel/sched.c，长度 64），元素是 <code>task_struct</code>（PCB，定义在 include/linux/sched.h）的指针。</li>
+<li>PCB 中的字段：<code>state</code>（0 = 运行态）、<code>counter</code>（剩余时间片）、<code>priority</code>（优先级）、<code>pid</code>（进程号）、<mark>father</mark>（父进程号）、<code>signal</code>、<code>tss</code> 等。</li>
+<li>全局变量 <code>current</code> 总指向当前运行进程的 PCB；<code>last_pid</code> 记录最新进程号。fork 的系统调用号是 <b>2</b>（条件断点 <code>$eax==2</code>）。<code>find_empty_process</code> 取新进程号并找空闲的 task 项；<code>copy_process</code> 申请一个 4KB 物理页存放子进程 PCB。</li>
+<li>编译运行步骤：<code>gcc main.c -o app</code> → <code>chmod +x app</code> → <code>sync</code> → <code>./app</code>。</li></ul>`],
+      ['实验八：地址映射与内存共享', `<p>实验目的：深入理解物理内存的分页管理；理解段表、二级页表以及<b>逻辑地址 → 线性地址 → 物理地址</b>的映射；编程实现段、页式内存管理上的<b>内存共享</b>。</p>
+<ul><li>Linux 0.11 管理 <mark>16MB</mark> 物理内存（不是 4GB），分成 <b>4KB</b> 物理页，按基址编号为物理页框号 PFN。<code>mem_map</code> 字节数组有 <b>3840</b> 项，加上 1MB 以下不参与分页的 0x100 页，共 4096 页 = 16MB。值 0 表示空闲，大于 0 表示引用次数。</li>
+<li>mm/memory.c：<code>mem_init</code> 初始化；<mark>get_free_page</mark> <b>分配</b>一个空闲物理页（第一次分到的是页框号最大的那页）；<code>free_page</code> <b>回收</b>一个物理页。</li>
+<li>看物理内存前，先在 DEBUG CONSOLE 执行 <code>-exec call pm()</code>（让 GDB 调用 <b>pm</b> 函数），再在可视化视图输入 <code>#pm</code>。看 GDT 用 <code>-exec call showgdt()</code> + <code>#gdt</code>；看二级页表用 <code>-exec call vm2(0x40)</code> + <code>#vm2</code>。</li>
+<li><b>段选择符</b> 16 位：最低 2 位 RPL（请求特权级）；第 2 位 <mark>TI</mark>，<b>TI = 0 在 GDT</b>，TI = 1 在 LDT；第 3～15 位是索引。DS = 0x0017：RPL = 3，TI = 1，索引 2。</li>
+<li><b>段描述符</b>是 <mark>64 位</mark>：段基址 32 位（分散存放）、段限长、P（段是否存在）、S（系统段 / 代码数据段）、TYPE（段类型）、DPL（特权级）、<mark>G</mark>（段限长的<b>粒度</b>：0 以字节为单位，1 以 4KB 为单位）。</li>
+<li>逻辑地址 + 段基址 = 线性地址（ds:0x3004 → 0x10000000 + 0x3004 = 0x10003004）。线性地址 = 高 10 位页目录号 + 中 10 位页表号 + 低 12 位页内偏移；页目录起始地址在 <b>CR3</b>；页目录和页表都是 4KB、1024 项、每项 4 字节。</li>
+<li>父子进程逻辑地址相同，但段基址不同（0x10000000 和 0x14000000）→ <b>分段隔离</b>；子进程与父进程<b>共享物理页</b>；写时触发页面异常（int 14），<code>do_wp_page</code> 复制新页 → <b>写时复制</b>；程序运行时缺页由 <code>do_no_page</code> 从文件加载 → <b>按需加载</b>。</li>
+<li>内核代码段、数据段基址为 0，16MB 物理内存映射到相同的线性地址；系统进程 CS = 0x8，DS = 0x10。</li>
+<li>学生包本实验文件夹里有 <b>mem.c、table.c</b> 等，sys_table_mapping 用 <b>fprintk</b> 把内容输出到文件（main.c 不是学生包文件）。</li></ul>`],
+      ['实验十一：proc 文件系统', `<ul><li>实验目的：掌握 <b>proc 文件系统</b>的实现原理；掌握文件、目录、索引节点等概念。</li>
+<li>最新的 Linux 内核实现了 proc 文件系统，它是一个<mark>虚拟文件系统</mark>，启动时挂接到 <code>/proc</code>，文件不在磁盘上，而是在内存中对内核数据的表示，被称为“了解系统信息的一个窗口”。</li>
+<li><b>Linux 0.11 还没有实现虚拟文件系统</b>，只能在现有的 <b>MINIX 1.0</b> 文件系统（基于 i 节点）上打补丁，增加一种新文件类型来模拟。</li>
+<li>步骤：<code>stat.h</code> 加 <code>#define S_IFPROC 0050000</code> 和测试宏 <code>S_ISPROC</code>；mknod 支持新类型；<code>init/main.c</code> 中 <code>mkdir("/proc", 0755)</code>、<code>mknod("/proc/psinfo", S_IFPROC|0444, 0)</code>（0444 = 所有用户只读）；<code>sys_read</code> 遇到 proc 文件调用 <code>psread</code>。学生包里的 <mark>proc.c</mark> 拷到 fs 文件夹，改名 procfs.c。</li>
+<li>验证：<code>ls -l /proc</code>，<code>cat /proc/psinfo</code> 打印所有进程信息。cat 第一次 read 就读完全部数据，第二次 read 返回 0，循环结束。</li></ul>`],
+      ['第六讲：openEuler', `<ul><li><mark>EulerOS</mark> 是一款基于 <b>Linux</b> 内核的服务器操作系统，支持 x86 和 ARM 等多种处理器架构，适用于数据库、大数据、云计算、人工智能等场景。第六讲安装使用的是 <mark>openEuler</mark>（2021–2022 卷：华为公司的操作系统是 openEuler）。</li>
+<li>发展历程：<b>2018 年</b> ARM64 版本落地华为云数据中心。</li>
+<li>基本要求：详细列出安装 openEuler 的过程；在<b>根目录</b>下新建以自己学号和姓名全拼命名的文件夹；列举向 txt 文件写入内容的几种常用方式并查看 txt 文件。</li>
+<li>命令：<code>touch</code> 不是删除文件的命令（删除用 <code>rm</code>）；<code>echo</code> 可以创建一个文件并向其中写入内容；<code>cat</code> 查看文本文件；<code>vi</code> 编辑；<code>mkdir</code> 建文件夹。</li></ul>`],
     ],
   },
 ];

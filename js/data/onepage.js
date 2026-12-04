@@ -1,14 +1,14 @@
 // 考前 OnePage：一页过完必背内容
 export const ONEPAGE = [
   { g: '大题', items: [
-    ['P、V 操作（必考）', '找互斥 → 设 mutex = 1；找等待 → 每个等待一个信号量（空位 n / 1，产品 0）。<b>先 P 资源，再 P mutex</b>；V 顺序随意。前趋图：一条边一个信号量，初值 0，前 V 后 P。'],
-    ['进程调度（必考，四选三）', '只在<b>已到达</b>的进程里选。周转 = 完成 − 到达；等待 = 周转 − 服务；带权 = 周转 / 服务；平均保留 2 位。先看优先数<b>大优先还是小优先</b>。RR：同一时刻新来的排在刚用完时间片的进程前。'],
-    ['地址变换（必考）', '页号 = ⌊A / L⌋，页内 = A mod L；页号 ≥ 页表长度 → 越界中断；物理地址 = 块号 × L + 页内。4KB 页：十六进制低 3 位是页内。图要有：页表寄存器、比较器、越界中断、加法器、页表、物理地址。'],
-    ['快表 + 缺页（必考）', '快表命中：t<sub>TLB</sub> + t<sub>mem</sub>。未命中：t<sub>TLB</sub> + 2t<sub>mem</sub>。缺页：t<sub>TLB</sub> + t<sub>mem</sub> + 10<sup>8</sup> + t<sub>mem</sub> ≈ 10<sup>8</sup>ns。驻留集满按 LRU 淘汰最久没访问的页，新页用它的页框。'],
-    ['成组链接（必考 10 分）', '分配：s-free &gt; 1 取栈顶；= 1 时先把栈底块内容读入栈，再分配它。回收：未满放栈顶；满了把整栈写入新块，s-free = 1，free[0] = 新块。每步都画图。'],
-    ['银行家（三选一）', 'Need = Max − Allocation。安全性：Work = Available，找 Need ≤ Work 的，Work += Allocation。请求：≤ Need，≤ Available，试分配，再判安全。'],
-    ['页面置换（三选一）', 'FIFO 淘汰最早<b>调入</b>；LRU 淘汰最久<b>未访问</b>；OPT 淘汰<b>将来</b>最晚用。缺页含开头装入；缺页率 = 缺页 / 总次数。'],
-    ['磁盘调度（三选一）', '先由“上次—本次”定方向。SSTF 最近优先；SCAN 扫到该方向最后一个请求再掉头；CSCAN 扫完跳到另一端最远请求，跳的距离也算。平均 = 总量 / 个数。'],
+    ['P、V 操作（第 5 题）', '找互斥 → 设 mutex = 1；找等待 → 每个等待一个信号量（空位 n / 1，产品 0）。<b>先 P 资源，再 P mutex</b>；V 顺序随意。前趋图：一条边一个信号量，初值 0，前 V 后 P。'],
+    ['进程调度（第 1 题，四选三）', '只在<b>已到达</b>的进程里选。周转 = 完成 − 到达；等待 = 周转 − 服务；带权 = 周转 / 服务；平均保留 2 位。先看优先数<b>大优先还是小优先</b>。RR：同一时刻新来的排在刚用完时间片的进程前。'],
+    ['基本分页地址变换', '页号 = ⌊A / L⌋，页内 = A mod L；页号 ≥ 页表长度 → 越界中断；物理地址 = 块号 × L + 页内。4KB 页：十六进制低 3 位是页内。图要有：页表寄存器、比较器、越界中断、加法器、页表、物理地址。'],
+    ['快表 + 缺页（第 3 题）', '快表命中：t<sub>TLB</sub> + t<sub>mem</sub>。未命中：t<sub>TLB</sub> + 2t<sub>mem</sub>。缺页：t<sub>TLB</sub> + t<sub>mem</sub> + 10<sup>8</sup> + t<sub>mem</sub>，<b>算出精确值</b>（10 + 100 + 10<sup>8</sup> + 100 = 100000210ns），不要写约等。驻留集满按 LRU 淘汰最久没访问的页，新页用它的页框。'],
+    ['成组链接（第 4 题，10 分）', '分配：s-free &gt; 1 取栈顶；= 1 时先把栈底块内容读入栈，再分配它。回收：未满放栈顶；满了把整栈写入新块，s-free = 1，free[0] = 新块。每步都画图。'],
+    ['银行家（往年三选一）', 'Need = Max − Allocation。安全性：Work = Available，找 Need ≤ Work 的，Work += Allocation。请求：≤ Need，≤ Available，试分配，再判安全。'],
+    ['页面置换（往年三选一）', 'FIFO 淘汰最早<b>调入</b>；LRU 淘汰最久<b>未访问</b>；OPT 淘汰<b>将来</b>最晚用。缺页含开头装入；缺页率 = 缺页 / 总次数。'],
+    ['磁盘调度（第 2 题，四种各 3 分）', '先由“上次—本次”定方向。SSTF 最近优先；SCAN 扫到该方向最后一个请求再掉头；CSCAN 扫完跳到另一端最远请求，跳的距离也算。平均 = 总量 / 个数。'],
   ] },
   { g: '公式', items: [
     ['防死锁最少资源', 'n 个进程各需 k 个：<b>n(k − 1) + 1</b>。7 × 10 + 1 = 71。'],
@@ -54,7 +54,17 @@ export const ONEPAGE = [
     ['编译产物', '编译 → <b>目标</b>模块，不是装入模块。'],
   ] },
   { g: '实验', items: [
-    ['开发环境', 'Visual Studio Code；调试 Linux 0.11 内核；最后一次实验用 <b>openEuler</b>。'],
-    ['快捷键', '<kbd>F5</kbd> 开始调试（Run → Start Debugging） · <kbd>F10</kbd> 单步跳过 · <kbd>F11</kbd> 单步进入 · <kbd>Shift</kbd>+<kbd>F11</kbd> 跳出 · <kbd>F9</kbd> 断点 · <kbd>Shift</kbd>+<kbd>F5</kbd> 停止。vi 是编辑器，不是断点命令。'],
+    ['今年怎么考', '选择 2、填空 2、判断 2，约 2 道考操作；全部是 <b>Linux 0.11</b> 内核实验：环境与调试、启动、进程创建、地址映射、proc、openEuler。'],
+    ['环境', '定制 <b>VSCode</b>（64 位 Windows 7/10）集成 Make、GCC、<b>NASM</b>、GDB、<b>Bochs</b>。平台 <b>www.bj-jc.com.cn</b>。登录提示、命令面板、Task 列表都在<b>顶部中间</b>。'],
+    ['快捷键', '<kbd>F5</kbd> 启动调试 / 继续 · <kbd>F10</kbd> 逐过程 · <kbd>F11</kbd> 逐语句 · <kbd>Shift</kbd>+<kbd>F11</kbd> 跳出 · <kbd>Shift</kbd>+<kbd>F5</kbd> 停止。断点处是<b>黄色箭头</b>。'],
+    ['菜单', 'Terminal → <b>Run Build Task...</b> → 生成项目 / Bochs 运行（不调试）/ Bochs 命令调试 / 提交作业。View → Command Palette → <b>Git: Clone</b>、<b>Lab: New Visualizer View</b>。'],
+    ['生成文件', 'bootsect.bin、setup.bin 在 <b>boot</b> 文件夹，linux011.bin 在<b>根目录</b>，写入 <b>floppya.img</b>；从软盘 <b>A</b> 引导。应用程序 aout 格式写入 floppyb.img，不能 F5 调试。'],
+    ['启动', 'BIOS 中断向量表在 <b>0x0000</b>；引导扇区装到 <b>0x7C00</b>；bootsect 移到 <b>0x90000</b>，setup 在 0x90200，内核先到 0x10000，setup 再移到 0x0000，进<b>保护模式</b>跳 head.s → <b>start</b>。魔数 0x55 0xAA；<b>$</b> = 当前地址。'],
+    ['Bochs 命令', '<b>vb</b> 逻辑地址断点 · pb 物理地址断点 · c 继续 · s / n 单步 · r / sreg / creg 寄存器 · <b>xp</b> 看物理内存 · calc 算线性地址 · u 反汇编。'],
+    ['进程创建', '<b>fork</b> 返回 <b>int</b>：父得子 PID，子得 0。getpid 取进程号。进程表 <b>task</b>（64 项）；<b>father</b> 父进程号；current 指当前进程。'],
+    ['命令', 'gcc main.c -o app → <b>chmod +x</b> app → <b>sync</b> 存盘 → ./app。ls 显示目录，mv 移动。vi 三种模式：命令、插入、末行；:wq 保存退出。'],
+    ['地址映射', '物理内存 <b>16MB</b>，4KB 一页。get_free_page <b>分配</b>、free_page 回收。段描述符 <b>64 位</b>，G = 段限长<b>粒度</b>；TI = 0 在 <b>GDT</b>。看内存先 <b>-exec call pm()</b>。USED = 100。'],
+    ['proc', 'proc 是<b>虚拟文件系统</b>；Linux 0.11 <b>没有</b>实现虚拟文件系统，靠打补丁模拟。学生包 <b>proc.c</b>；基本要求 3 个。'],
+    ['openEuler', 'EulerOS 基于 <b>Linux</b> 内核；2018 年 ARM64 版本落地华为云。touch 不是删除；echo 可创建文件并写入。'],
   ] },
 ];

@@ -14,7 +14,7 @@ const render = (q, o) => q.kind ? renderBig(q, o) : renderQ(q, o);
 const head = (t, p, kicker = '') => h('header', 'page-h', `${kicker ? `<p class="kicker">${kicker}</p>` : ''}<h1>${t}</h1>${p ? `<p class="lead">${p}</p>` : ''}`);
 const sec = (t, more = '') => h('div', 'sec-h', `<h2>${t}</h2>${more}`);
 const opKeys = ONEPAGE.flatMap(g => g.items.map(([t]) => g.g + '/' + t));
-const KORDER = ['pv', 'sched', 'addr', 'group', 'banker', 'page', 'disk'];
+const KORDER = ['sched', 'disk', 'addr', 'group', 'pv', 'banker', 'page'];
 const bigOf = k => BIG.filter(b => b.kind === k);
 
 /* 模拟卷：客观题从精选题库按章节均匀分成三份 */
@@ -25,6 +25,7 @@ export const EXAMS = [
   { id: 'm2', name: '模拟卷二', sub: '页面置换', qs: [...pickBank('choice', 1), ...pickBank('fill', 1), ...pickBank('judge', 1), ...BIG.filter(b => b.set === 'm2')] },
   { id: 'm3', name: '模拟卷三', sub: '磁盘调度', qs: [...pickBank('choice', 2), ...pickBank('fill', 2), ...pickBank('judge', 2), ...BIG.filter(b => b.set === 'm3')] },
   { id: 'y2025', name: '2025–2026 秋季 A 卷', sub: '真题原卷', real: true, qs: [...Q.filter(q => q.set === 'y2025'), ...BIG.filter(b => b.set === 'y2025')] },
+  { id: 'y2021', name: '2021–2022 A 卷', sub: '真题原卷', real: true, qs: [...Q.filter(q => q.set === 'y2021'), ...BIG.filter(b => b.set === 'y2021')] },
 ];
 EXAMS.forEach(e => e.qs.forEach(q => { if (q.kind) q.pts ||= 12; }));
 
@@ -42,7 +43,7 @@ function home() {
 
   const s1 = h('section', 'sec'); s1.append(sec('应用题 · 60 分', `<a href="#/big">全部专题${icon('right')}</a>`));
   const grid = h('div', 'kinds');
-  KORDER.forEach(k => { const K = KINDS[k], pr = store.progress(bigOf(k).map(b => b.id)); grid.append(link(`#/big/${k}`, `<span class="k-ic">${icon(K.icon)}</span><span class="k-b"><b>${K.name}</b><small>${K.note || K.pts}</small></span><span class="k-tag ${K.must ? 'must' : ''}">${K.must ? '必考' : '三选一'}</span><span class="k-p"><i style="width:${pr.all ? pr.ok / pr.all * 100 : 0}%"></i></span>`, 'kind card')); });
+  KORDER.forEach(k => { const K = KINDS[k], pr = store.progress(bigOf(k).map(b => b.id)); grid.append(link(`#/big/${k}`, `<span class="k-ic">${icon(K.icon)}</span><span class="k-b"><b>${K.name}</b><small>${K.note || K.pts}</small></span><span class="k-tag ${K.must ? 'must' : ''}">${K.must ? '今年考' : '往年考'}</span><span class="k-p"><i style="width:${pr.all ? pr.ok / pr.all * 100 : 0}%"></i></span>`, 'kind card')); });
   s1.append(grid); main.append(s1);
 
   const s2 = h('section', 'sec'); s2.append(sec('知识点 · 选择填空判断', `<a href="#/learn">全部章节${icon('right')}</a>`));
@@ -52,7 +53,7 @@ function home() {
 
   const s3 = h('section', 'sec'); s3.append(sec('整卷练习', `<a href="#/exam">模拟考试${icon('right')}</a>`));
   const papers = h('div', 'papers');
-  [['review', SETS.review.name, '30 选择 · 24 填空 · 9 应用题'], ['y2025', SETS.y2025.name, '真题 · 含 5 道应用题']].forEach(([id, n, s]) => { const ids2 = ALL.filter(q => q.set === id).map(q => q.id), pr = store.progress(ids2); papers.append(link(`#/set/${id}`, `${ring(pr.ok, pr.all, 58)}<span><b>${n}</b><small>${s}</small><small>${pr.done} / ${pr.all} 题</small></span>`, 'paper card')); });
+  [['review', SETS.review.name, '30 选择 · 24 填空 · 9 应用题'], ['y2025', SETS.y2025.name, '真题 · 含 5 道应用题'], ['y2021', SETS.y2021.name, '真题 · 含 5 道应用题'], ['lab', SETS.lab.name, '实验占选择 2、填空 2、判断 2']].forEach(([id, n, s]) => { const ids2 = ALL.filter(q => q.set === id).map(q => q.id), pr = store.progress(ids2); papers.append(link(`#/set/${id}`, `${ring(pr.ok, pr.all, 58)}<span><b>${n}</b><small>${s}</small><small>${pr.done} / ${pr.all} 题</small></span>`, 'paper card')); });
   EXAMS.slice(0, 3).forEach(e => { const r = store.examRec(e.id); papers.append(link(`#/exam/${e.id}`, `<span class="score-b">${r ? `<b>${r.got}</b><small>/100</small>` : `<b>—</b>`}</span><span><b>${e.name}</b><small>应用题第五题：${e.sub}</small><small>${r ? '最高分 ' + r.best : '限时 120 分钟'}</small></span>`, 'paper card')); });
   s3.append(papers); main.append(s3);
 }
@@ -74,9 +75,9 @@ function onepage() {
 
 /* ───────── 大题 ───────── */
 function bigHub() {
-  main.append(head('应用题专题', '五道应用题共 60 分：P、V，进程调度，地址变换，成组链接每年必考；银行家、页面置换、磁盘调度三选一。每个专题：答题步骤 → 易错点 → 自己改数据的计算器 → 真题和模拟题完整解答。', '60 分'));
+  main.append(head('应用题专题', '五道应用题共 60 分，每章一道，按卷面顺序：进程调度、磁盘调度（四种算法各 3 分）、内存（请求分页 + 快表）、成组链接（10 分）、P、V 操作。银行家和页面置换是往年的三选一，今年预计不考，留作备用。每个专题：答题步骤 → 易错点 → 自己改数据的计算器 → 真题和模拟题完整解答。', '60 分'));
   ['must', 'opt'].forEach(t => {
-    const s = h('section', 'sec'); s.append(sec(t === 'must' ? '必考' : '三选一'));
+    const s = h('section', 'sec'); s.append(sec(t === 'must' ? '今年考（按卷面顺序）' : '往年三选一 · 备用'));
     const g = h('div', 'kinds big-k');
     KORDER.filter(k => !!KINDS[k].must === (t === 'must')).forEach(k => { const K = KINDS[k], list = bigOf(k), pr = store.progress(list.map(b => b.id)); g.append(link(`#/big/${k}`, `<span class="k-ic">${icon(K.icon)}</span><span class="k-b"><b>${K.name}</b><small>${HOWTO[k].lead}</small><small class="k-meta">${K.pts} · ${list.length} 道例题 · 会了 ${pr.ok}</small></span>${icon('right')}`, 'kind card')); });
     s.append(g); main.append(s);
@@ -85,9 +86,9 @@ function bigHub() {
 function bigTopic(k) {
   const K = KINDS[k], H = HOWTO[k]; if (!K) return notFound();
   const wrap = h('div', 'topic');
-  const side = h('aside', 'tnav'); side.innerHTML = KORDER.map(x => `<a href="#/big/${x}"${x === k ? ' aria-current="page"' : ''}>${icon(KINDS[x].icon)}<span>${KINDS[x].name}</span>${KINDS[x].must ? '<em>必考</em>' : ''}</a>`).join('');
+  const side = h('aside', 'tnav'); side.innerHTML = KORDER.map(x => `<a href="#/big/${x}"${x === k ? ' aria-current="page"' : ''}>${icon(KINDS[x].icon)}<span>${KINDS[x].name}</span>${KINDS[x].must ? '<em>今年考</em>' : ''}</a>`).join('');
   const a = h('article', 'tbody');
-  a.append(head(K.name, H.lead, `${K.must ? '必考' : '三选一'} · ${K.pts}`));
+  a.append(head(K.name, H.lead, `${K.must ? '今年考' : '往年三选一'} · ${K.pts}`));
   const toc = h('nav', 'tabs sticky'); const parts = [['steps', '答题步骤'], ['traps', '易错点'], ...(H.models ? [['models', '经典模型']] : []), ['lab', '计算器'], ['ex', '例题']];
   parts.forEach(([id, t]) => toc.append(link(`#t-${id}`, t, 'tab'))); a.append(toc);
   toc.addEventListener('click', e => { const x = e.target.closest('a'); if (!x) return; e.preventDefault(); document.getElementById(x.getAttribute('href').slice(1))?.scrollIntoView({ behavior: reduced() ? 'auto' : 'smooth', block: 'start' }); });
@@ -102,8 +103,8 @@ function bigTopic(k) {
   } else lab.append(mountLab(k === 'pv' ? 'prec' : k));
   a.append(lab);
   const ex = h('section', 'sec'); ex.id = 't-ex'; ex.append(h('h2', '', '例题'));
-  const SN = { review: '期末复习题', y2025: '2025–2026 秋季 A 卷', m1: '模拟卷一', m2: '模拟卷二', m3: '模拟卷三' };
-  const list = bigOf(k).sort((x, y) => ['y2025', 'review', 'm1', 'm2', 'm3'].indexOf(x.set) - ['y2025', 'review', 'm1', 'm2', 'm3'].indexOf(y.set));
+  const SN = { review: '期末复习题', y2025: '2025–2026 秋季 A 卷', y2021: '2021–2022 A 卷', m1: '模拟卷一', m2: '模拟卷二', m3: '模拟卷三' };
+  const list = bigOf(k).sort((x, y) => ['y2025', 'y2021', 'review', 'm1', 'm2', 'm3'].indexOf(x.set) - ['y2025', 'y2021', 'review', 'm1', 'm2', 'm3'].indexOf(y.set));
   list.forEach((b, i) => { const c = renderBig(b, { index: i + 1 }); c.querySelector('.q-meta').textContent = `${SN[b.set]} 第 ${b.no} 题 · ${b.pts} 分`; ex.append(c); });
   a.append(ex);
   const i = KORDER.indexOf(k), pg = h('div', 'pager');

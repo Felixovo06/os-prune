@@ -8,7 +8,7 @@ import { SOLVE, precFig, groupFig } from './labs.js';
 const norm = s => String(s).toLowerCase().replace(/[\s（）()、，,。.．：:；;“”"'‘’\-—−_/／]/g, '').replace(/型$/, '');
 const match = (v, ans) => ans.split('|').some(a => norm(a) === norm(v) || (norm(v).length > 1 && norm(a).replace(/文件$|态$|性$/, '') === norm(v).replace(/文件$|态$|性$/, '')));
 const TYPE = { choice: '选择', fill: '填空', judge: '判断' };
-const SETNAME = { review: '复习题', y2025: '2025 真题', bank: '题库', m1: '模拟卷一', m2: '模拟卷二', m3: '模拟卷三' };
+const SETNAME = { review: '复习题', y2025: '2025 真题', y2021: '2021 真题', lab: '实验测试', bank: '题库', m1: '模拟卷一', m2: '模拟卷二', m3: '模拟卷三' };
 
 function selfRate(el, id, onPick) {
   const box = h('div', 'rate', '<span>这题你</span>');

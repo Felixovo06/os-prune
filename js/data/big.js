@@ -2,13 +2,13 @@
 import { codeBlock } from '../labs.js';
 
 export const KINDS = {
-  pv: { name: 'P、V 操作', short: 'PV', icon: 'sem', must: true, pts: '14 分左右' },
-  sched: { name: '进程调度', short: '调度', icon: 'cpu', must: true, pts: '12 分', note: 'FCFS / SJF / 优先级 / RR 四选三' },
-  addr: { name: '地址变换', short: '地址', icon: 'map', must: true, pts: '10–12 分', note: '基本分页 或 请求分页 + 快表' },
+  pv: { name: 'P、V 操作', short: 'PV', icon: 'sem', must: true, pts: '14 分左右', note: '三个经典同步问题的变形' },
+  sched: { name: '进程调度', short: '调度', icon: 'cpu', must: true, pts: '12 分', note: '近几年的老题型：FCFS / SJF / 优先级 / RR 四选三' },
+  addr: { name: '地址变换', short: '地址', icon: 'map', must: true, pts: '12 分', note: '请求分页 + 快表（2009 年原题型）' },
   group: { name: '成组链接', short: '成组', icon: 'stack', must: true, pts: '10 分' },
-  banker: { name: '银行家算法', short: '银行家', icon: 'bank', pts: '10–12 分', note: '三选一' },
-  page: { name: '页面置换', short: '置换', icon: 'page', pts: '10–12 分', note: '三选一' },
-  disk: { name: '磁盘调度', short: '磁盘', icon: 'disk', pts: '10–12 分', note: '三选一' },
+  banker: { name: '银行家算法', short: '银行家', icon: 'bank', pts: '10–12 分', note: '往年三选一' },
+  page: { name: '页面置换', short: '置换', icon: 'page', pts: '10–12 分', note: '往年三选一' },
+  disk: { name: '磁盘调度', short: '磁盘', icon: 'disk', must: true, pts: '12 分', note: 'FCFS / SSTF / SCAN / CSCAN 各 3 分' },
 };
 
 const procTable = (ps, pri, job, unit = 'ms') => `<div class="tw"><table class="t num"><thead><tr><th>${job ? '作业' : '进程'}</th><th>${job ? '提交时刻（时）' : `到达就绪队列的时刻（${unit}）`}</th><th>${job ? '运行时间（小时）' : `执行时间（${unit}）`}</th>${pri ? '<th>优先数</th>' : ''}</tr></thead><tbody>${ps.map(p => `<tr><td>${p.name.replace(/(\d+)$/, '<sub>$1</sub>')}</td><td>${job ? p.arrive.toFixed(2) : p.arrive}</td><td>${job ? p.burst.toFixed(2) : p.burst}</td>${pri ? `<td>${p.pri}</td>` : ''}</tr>`).join('')}</tbody></table></div>`;
@@ -75,6 +75,18 @@ const PV_STORE = `<section class="sol-part"><h4>分析</h4><ul><li>仓库是有 
       until false;
     end`)}</section>`;
 
+const PV_PARK = `<section class="sol-part"><h4>分析</h4><ul><li>公园最多同时容纳 800 人：设资源信号量 <code>park</code> = 800，进园前 P、出园后 V。</li><li>入口一次只能过一人、出口一次只能过一人：各设互斥信号量 <code>in</code> = 1、<code>out</code> = 1。</li><li>先 P 资源（park），再 P 互斥（in），和生产者—消费者的顺序一样；顺序颠倒会在公园满时堵死入口。</li></ul></section><section class="sol-part"><h4>答案</h4>${pvExam('park, in, out: semaphore := 800, 1, 1', `    begin  // 选手 i
+      P(park);
+      P(in);
+      从入口进入公园;
+      V(in);
+      完成公园内的比赛段;
+      P(out);
+      从出口离开公园;
+      V(out);
+      V(park);
+    end`)}</section>`;
+
 const PV_PIPE = `<section class="sol-part"><h4>分析</h4><ul><li>两个缓冲区各放一条记录，各需一对同步信号量：B1 空 <code>e1</code> = 1、B1 满 <code>f1</code> = 0；B2 空 <code>e2</code> = 1、B2 满 <code>f2</code> = 0。</li><li>每个缓冲区只被一个进程放、一个进程取，且只有一个位置，不需要另设互斥信号量。</li><li>Compute 既是 B1 的消费者，又是 B2 的生产者。</li></ul></section><section class="sol-part"><h4>答案</h4>${pvExam('e1, f1, e2, f2: semaphore := 1, 0, 1, 0', `    begin  // Input
       repeat
         从磁盘读一条记录;
@@ -121,6 +133,11 @@ export const BIG = [
   { id: 'yb4', set: 'y2025', kind: 'group', no: 4, pts: 10, title: '先申请再释放', prompt: '当 UNIX 文件系统的外存资源分配情况处于图示状态时，首先由进程 HE 申请 1 个物理块，再由进程 NJ 释放 5 个物理块 3、1、7、9、6，试画图说明回收和分配物理块时的状态。', data: { n: 98, known: { 0: 53, 1: 8, 96: 5, 97: 73 }, blocks: { 53: { n: 100, known: { 0: 31, 1: 33, 98: 39, 99: 49 } } }, ops: [{ type: 'alloc', who: '进程 HE ', k: 1 }, { type: 'free', who: '进程 NJ ', list: [3, 1, 7, 9, 6] }] } },
   { id: 'yb5', set: 'y2025', kind: 'pv', no: 5, pts: 14, title: '校长和书记争相出题', prompt: '学校举办智力竞赛。校长和书记争相出题，并将题显示在一个大屏幕上，大屏幕每次只能显示一道题。校长出的题由张三回答，书记出的题由李四回答，题目回答完后，自动消失，校长和书记可以继续争相出题。请用 P、V 操作完成智力竞赛的同步算法。', data: { answer: PV_SCREEN } },
   // ── 模拟卷 一 ──
+  { id: 'ya2b1', set: 'y2021', kind: 'sched', no: 1, pts: 12, title: 'SJF / 非抢占优先级 / RR', prompt: '在单机系统中，各进程到达就绪队列的时刻、执行时间和优先数如下表。假设进程为纯计算进程，调度时间忽略不计。请分别给出采用下面不同调度算法时各进程的开始时间、完成时间、周转时间、带权周转时间、平均周转时间和平均带权周转时间。注意：本题中假设<b>优先数越大优先级越小</b>；所有结果四舍五入，保留 2 位小数。（1）短作业优先；（2）非抢占式高优先级优先；（3）时间片轮转（时间片为 1ms）。', table: procTable(P([['P1', 20, 5, 40], ['P2', 22, 2, 2], ['P3', 23, 4, 5], ['P4', 24, 3, 23]]), true), data: { procs: P([['P1', 20, 5, 40], ['P2', 22, 2, 2], ['P3', 23, 4, 5], ['P4', 24, 3, 23]]), algos: ['sjf', 'prio', 'rr'], q: 1 } },
+  { id: 'ya2b2', set: 'y2021', kind: 'addr', solver: 'tlb', no: 2, pts: 12, title: '请求分页 + 快表', prompt: '请求分页管理系统中，某进程的页表如下。页面大小为 4KB，一次内存的访问时间是 153ns，一次快表（TLB）的访问时间是 22ns，处理一次缺页的平均时间为 10<sup>10</sup>ns（已含更新 TLB 和页表的时间），进程的驻留集大小固定为 2，采用最近最久未使用置换算法（LRU）和局部淘汰策略。假设：① TLB 初始为空；② 地址转换时先访问 TLB，若 TLB 未命中，再访问页表（忽略访问页表之后的 TLB 更新时间）；③ 有效位为 0 表示页面不在内存，产生缺页中断，缺页中断处理后，返回到产生缺页中断的指令处重新执行。设有虚地址访问序列 3DD7H、17C8H、35BAH，请问：（1）依次访问上述三个虚地址，各需多少时间？给出计算过程。（2）基于上述访问序列，虚地址 17C8H 的物理地址是多少？请说明理由。', table: ptab([[0, '756H', 1], [1, '—', 0], [2, '—', 0], [3, '434H', 1]], ['页号', '页框（Page Frame）号', '有效位（存在位）']), data: { offBits: 12, pageLabel: '4KB', mem: 153, tlb: 22, fault: 1e10, faultLabel: '10<sup>10</sup>ns', resident: 2, table: [['756H', 1], [null, 0], [null, 0], ['434H', 1]], seq: ['3DD7H', '17C8H', '35BAH'], ask: '17C8H' } },
+  { id: 'ya2b3', set: 'y2021', kind: 'disk', no: 3, pts: 12, title: 'FCFS / SSTF / SCAN / CSCAN', prompt: '假定一磁盘有 600 个柱面，编号为 0～599，在完成了磁道 127 处的请求后，当前正在磁道 80 处为一个请求服务。若请求队列的先后顺序为 211, 23, 78, 567, 12, 267, 1, 457, 81。试分别采用 FCFS、SSTF、SCAN（电梯调度）和 CSCAN（循环扫描）算法完成上述请求，写出磁头移动的顺序和每次磁头移动距离，并计算存取臂移动总量和平均移动量（单位为磁道数）。所有结果保留 2 位小数，四舍五入。', note: '上一次在 127、现在在 80，说明磁头正在向<b>磁道号减小</b>的方向移动。', data: { start: 80, reqs: [211, 23, 78, 567, 12, 267, 1, 457, 81], algos: ['fcfs', 'sstf', 'scan', 'cscan'], dir: 'down', max: 599 } },
+  { id: 'ya2b4', set: 'y2021', kind: 'group', no: 4, pts: 10, title: '先释放再申请', prompt: '当 UNIX 文件系统的外存资源分配情况处于图示状态时，首先由进程 FYO 释放 4 个物理块 65、760、341、876，再由进程 TXF 申请 3 个物理块，试画图说明回收和分配物理块时的状态。', data: { n: 97, known: { 0: 654, 1: 56, 96: 644 }, blocks: { 654: { n: 100, known: { 0: 576, 1: 287, 98: 567, 99: 768 } } }, ops: [{ type: 'free', who: '进程 FYO ', list: [65, 760, 341, 876] }, { type: 'alloc', who: '进程 TXF ', k: 3 }] } },
+  { id: 'ya2b5', set: 'y2021', kind: 'pv', no: 5, pts: 14, title: '马拉松比赛进公园', prompt: '某城市举办马拉松比赛，赛事中有一段需要进入一个公园。由于疫情原因，这个公园任何时刻最多可容纳 800 人（公园中除了比赛选手之外无其他人员）。当公园中人员不多于 800 人时，园外想进入该比赛段的选手可立即通过唯一的入口进入公园（入口一次仅容纳一人通过），否则需要在外面等待；完成该段比赛后，可以通过唯一的出口离开（出口一次仅容纳一人通过）。请用 P、V 操作完成这段赛事的同步算法。', data: { answer: PV_PARK } },
   { id: 'm1b1', set: 'm1', kind: 'pv', no: 1, pts: 14, title: '仓库存取产品', prompt: '某工厂有一个可存放 N 件产品的仓库。若干个生产车间不断生产产品放入仓库，若干个销售部门不断从仓库取出产品销售。仓库满时生产车间不能放入，仓库空时销售部门不能取出，且同一时刻只允许一个部门存取仓库。请用 P、V 操作写出它们的同步算法。', data: { answer: PV_STORE } },
   { id: 'm1b2', set: 'm1', kind: 'sched', no: 2, pts: 12, title: '优先数越小优先级越高', prompt: '各进程到达就绪队列的时刻、执行时间和优先数（优先数越小优先级越高）如下表。纯计算进程，调度时间忽略不计。分别求（1）先来先服务、（2）非抢占式高优先级优先、（3）时间片轮转（时间片 1ms，同一时刻新到达的进程排在刚用完时间片的进程之前）时各进程的开始时间、完成时间、等待时间、周转时间、带权周转时间，以及平均周转时间和平均带权周转时间（保留 2 位小数）。', table: procTable(P([['P1', 0, 4, 3], ['P2', 1, 3, 2], ['P3', 2, 5, 1], ['P4', 3, 2, 4], ['P5', 4, 4, 2]]), true), data: { procs: P([['P1', 0, 4, 3], ['P2', 1, 3, 2], ['P3', 2, 5, 1], ['P4', 3, 2, 4], ['P5', 4, 4, 2]]), algos: ['fcfs', 'prio', 'rr'], q: 1 } },
   { id: 'm1b3', set: 'm1', kind: 'addr', solver: 'paging', no: 3, pts: 12, title: '十六进制逻辑地址', prompt: '某分页系统页面大小为 2KB，某作业的页表如下。求逻辑地址 0A5CH 和 2F3AH 对应的物理地址（用十六进制表示），并画出地址变换过程。', table: ptab([[0, 5], [1, 9], [2, 2], [3, 7]], ['页号', '块号']), data: { size: 2048, sizeLabel: '2KB', table: [5, 9, 2, 7], addrs: ['0A5CH', '2F3AH'], hex: true } },
