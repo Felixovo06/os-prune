@@ -7,6 +7,7 @@ import { needOf, safety, request } from '../js/sim/banker.js';
 import { paging, tlbRun, hex } from '../js/sim/addr.js';
 import { makeState, runOps } from '../js/sim/group.js';
 import { precedence } from '../js/sim/pv.js';
+import { BIG } from '../js/data/big.js';
 
 let n = 0; const ok = (name, f) => { f(); n++; console.log('✓', name); };
 
@@ -68,5 +69,26 @@ ok('前趋图', () => {
   const g = precedence(['S1', 'S2', 'S3', 'S4', 'S5', 'S6', 'S7', 'S8'], [['S1', 'S2'], ['S1', 'S3'], ['S1', 'S6'], ['S2', 'S4'], ['S2', 'S5'], ['S4', 'S7'], ['S5', 'S7'], ['S3', 'S8'], ['S6', 'S7']].map(([from, to], i) => ({ from, to, sem: 'abcdefghi'[i] })));
   assert.equal(g.procs[6].line, 'begin P(f); P(g); P(i); S7; end;');
 });
+
+// 历年期末题（11 套）应用题：数据取自 js/data/big.js，结果与各套答案核对
+const T = id => BIG.find(b => b.id === id).data;
+const pg = (id, exp) => ok(`期末题 ${id} 页面置换`, () => { const d = T(id); for (const [al, f] of Object.entries(exp)) assert.equal(replace(d.refs, d.m, al).faults, f, al); });
+const sc = (id, exp) => ok(`期末题 ${id} 调度`, () => { const d = T(id); for (const [al, [t, w]] of Object.entries(exp)) { const r = schedule(d.procs, { algo: al, q: d.q || 1, bigHigh: d.bigHigh, rrNew: 'before' }); assert.equal(r2(r.avgTurn), t, al); if (w) assert.equal(r2(r.avgWeighted), w, al); } });
+const dk = (id, exp) => ok(`期末题 ${id} 磁盘`, () => { const d = T(id); for (const [al, tot] of Object.entries(exp)) assert.equal(disk(d.start, d.reqs, al, d.dir).total, tot, al); });
+const gr = (id, n1, top, n2) => ok(`期末题 ${id} 成组链接`, () => { const d = T(id), r = runOps(makeState(d), d.ops); assert.equal(r[0].state.n, n1); assert.deepEqual(r[0].state.free.slice(0, n1).slice(-top.length), top); assert.equal(r[1].state.n, n2); });
+const bk = (id, seq, reqOk, av2) => ok(`期末题 ${id} 银行家`, () => { const d = T(id), need = d.need || needOf(d.max, d.alloc), s = safety(d.avail, d.alloc, need); assert.ok(s.safe); if (seq) assert.deepEqual(s.seq, seq); if (reqOk !== undefined) assert.equal(request(d.req.p, d.req.v, d.avail, d.alloc, d.max).ok, reqOk); if (av2 !== undefined) assert.equal(safety(d.avail2, d.alloc, need).safe, av2); });
+const tl = (id, totals, pa) => ok(`期末题 ${id} 快表`, () => { const d = T(id), st = tlbRun(d.seq.map(x => parseInt(x, 16)), { ...d, table: d.table.map(([f, v]) => ({ frame: f === null ? null : parseInt(f, 16), valid: !!v })) }); totals.forEach((t, i) => t !== null && assert.equal(st[i].total, t)); assert.equal(hex(st.find(s => hex(s.va) === d.ask).pa), pa); });
+
+pg('t1b1', { lru: 10, fifo: 14, opt: 8 }); sc('t1b2', { fcfs: ['19.20'], prio: ['20.00'], rr: ['20.40'] }); bk('t1b3', null, true); dk('t1b4', { sstf: 250 });
+bk('t2b1', [0, 4, 2, 3, 1], false); pg('t2b2', { fifo: 8, lru: 9 }); sc('t2b3', { fcfs: ['86.25', '5.92'], sjf: ['73.75', '3.42'] }); gr('t2b4', 1, [709], 98);
+pg('t3b1', { opt: 9, lru: 12 }); bk('t3b2', [4, 2, 3, 0, 1], true); sc('t3b3', { fcfs: ['133.00', '3.97'], sjf: ['121.00', '2.84'] });
+dk('t4b2', { fcfs: 433 }); sc('t4b3', { fcfs: ['103.33', '4.47'], sjf: ['90.00', '2.87'] }); gr('t4b4', 2, [300, 301], 97); tl('t4b5', [195, null], '921B31H');
+pg('t5b1', { fifo: 8, lru: 11 }); dk('t5b2', { fcfs: 682, sstf: 287 }); sc('t5b3', { fcfs: ['100.00', '2.94'], sjf: ['91.67', '2.33'] }); gr('t5b4', 1, [50], 98);
+pg('t6b1', { fifo: 7, opt: 6 }); sc('t6b3', { fcfs: ['155.00', '3.39'], sjf: ['150.00', '3.01'] }); gr('t6b5', 3, [33, 20, 11], 100);
+pg('t7b1', { opt: 9, lru: 12 }); sc('t7b2', { fcfs: ['112.50', '5.53'], sjf: ['98.75', '4.02'] }); dk('t7b3', { fcfs: 795 }); gr('t7b4', 1, [76], 98);
+sc('t8b2', { fcfs: ['10.00', '3.11'], prio: ['9.00', '2.43'], rr: ['14.00', '3.74'] }); bk('t8b3', [1, 0, 3, 2, 4], true); gr('t8b4', 2, [256, 2], 98); tl('t8b5', [312, null, 162], '10012DH');
+pg('t9b1', { fifo: 11, lru: 10 }); sc('t9b3', { fcfs: ['93.25', '3.96'], sjf: ['85.75', '3.08'] });
+tl('t10b1', [408, null, 208], '201656H'); bk('t10b3', null, undefined, false); gr('t10b4', 2, [270, 251], 97);
+pg('t11b1', { lru: 14 });
 
 console.log(`\n全部 ${n} 项通过`);

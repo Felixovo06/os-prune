@@ -78,8 +78,8 @@ export function schedule(procs, opt = {}) {
   });
   const avg = f => rows.reduce((s, r) => s + r[f], 0) / rows.length;
   const firstRun = [...P].sort((x, y) => x.s - y.s || x.i - y.i).map(p => p.name);
-  return { rows, segs: segs.map(s => ({ name: P[s.p].name, idx: s.p, s: s.s / k, e: s.e / k })), order: firstRun, trace, log, bigHigh, avgTurn: avg('turn'), avgWeighted: avg('weighted'), avgWait: avg('wait'), decimals: d };
+  return { rows, segs: segs.map(s => ({ name: P[s.p].name, idx: s.p, s: s.s / k, e: s.e / k })), order: firstRun, trace, log, bigHigh, avgTurn: avg('turn'), avgWeighted: rows.reduce((s, r) => s + Math.round(r.weighted * 100 + 1e-7), 0) / 100 / rows.length, avgWait: avg('wait'), decimals: d };
 }
 
 /** 四舍五入保留两位：避免 1.005 这类浮点误差 */
-export const r2 = x => (Math.round((x + Number.EPSILON) * 100) / 100).toFixed(2);
+export const r2 = x => (Math.round(x * 100 + 1e-7) / 100).toFixed(2);

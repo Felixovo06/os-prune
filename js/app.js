@@ -21,10 +21,17 @@ const bigOf = k => BIG.filter(b => b.kind === k);
 const chOrder = Object.keys(CH), byCh = (a, b) => chOrder.indexOf(a.ch) - chOrder.indexOf(b.ch);
 const NEED = { choice: 20, fill: 10, judge: 10 };
 const pickBank = (t, k) => Q.filter(q => (q.set === 'tao' || q.set === 'bank') && q.type === t).sort((a, b) => byWeight(a, b) || byCh(a, b)).slice(0, 3 * NEED[t]).filter((_, i) => i % 3 === k).sort(byCh);
+/* 模拟卷应用题：按今年卷面顺序（调度 → 磁盘 → 快表 → 成组链接 → P、V），从往年期末题里选，分值按今年 */
+const MOCK = {
+  m1: [['t8b2', 12], ['t7b3', 12], ['t4b5', 12], ['t5b4', 10], ['t11b5', 14]],
+  m2: [['t1b2', 12], ['t6b4', 12], ['t8b5', 12], ['t10b4', 10], ['t2b5', 14]],
+  m3: [['t7b2', 12], ['t4b2', 12], ['t10b1', 12], ['t11b4', 10], ['t3b5', 14]],
+};
+const mockBig = k => MOCK[k].map(([id, pts]) => ({ ...BIG.find(b => b.id === id), pts }));
 export const EXAMS = [
-  { id: 'm1', name: '模拟卷一', sub: '银行家算法', qs: [...pickBank('choice', 0), ...pickBank('fill', 0), ...pickBank('judge', 0), ...BIG.filter(b => b.set === 'm1')] },
-  { id: 'm2', name: '模拟卷二', sub: '页面置换', qs: [...pickBank('choice', 1), ...pickBank('fill', 1), ...pickBank('judge', 1), ...BIG.filter(b => b.set === 'm2')] },
-  { id: 'm3', name: '模拟卷三', sub: '磁盘调度', qs: [...pickBank('choice', 2), ...pickBank('fill', 2), ...pickBank('judge', 2), ...BIG.filter(b => b.set === 'm3')] },
+  { id: 'm1', name: '模拟卷一', sub: '调度 · 磁盘 · 快表 · 成组链接 · P、V', qs: [...pickBank('choice', 0), ...pickBank('fill', 0), ...pickBank('judge', 0), ...mockBig('m1')] },
+  { id: 'm2', name: '模拟卷二', sub: '调度 · 磁盘 · 快表 · 成组链接 · P、V', qs: [...pickBank('choice', 1), ...pickBank('fill', 1), ...pickBank('judge', 1), ...mockBig('m2')] },
+  { id: 'm3', name: '模拟卷三', sub: '调度 · 磁盘 · 快表 · 成组链接 · P、V', qs: [...pickBank('choice', 2), ...pickBank('fill', 2), ...pickBank('judge', 2), ...mockBig('m3')] },
   { id: 'y2025', name: '2025–2026 秋季 A 卷', sub: '真题原卷', real: true, qs: [...Q.filter(q => q.set === 'y2025'), ...BIG.filter(b => b.set === 'y2025')] },
   { id: 'y2021', name: '2021–2022 A 卷', sub: '真题原卷', real: true, qs: [...Q.filter(q => q.set === 'y2021'), ...BIG.filter(b => b.set === 'y2021')] },
 ];
@@ -104,9 +111,10 @@ function bigTopic(k) {
   } else lab.append(mountLab(k === 'pv' ? 'prec' : k));
   a.append(lab);
   const ex = h('section', 'sec'); ex.id = 't-ex'; ex.append(h('h2', '', '例题'));
-  const SN = { review: '期末复习题', y2025: '2025–2026 秋季 A 卷', y2021: '2021–2022 A 卷', m1: '模拟卷一', m2: '模拟卷二', m3: '模拟卷三' };
-  const list = bigOf(k).sort((x, y) => ['y2025', 'y2021', 'review', 'm1', 'm2', 'm3'].indexOf(x.set) - ['y2025', 'y2021', 'review', 'm1', 'm2', 'm3'].indexOf(y.set));
-  list.forEach((b, i) => { const c = renderBig(b, { index: i + 1 }); c.querySelector('.q-meta').textContent = `${SN[b.set]} 第 ${b.no} 题 · ${b.pts} 分`; ex.append(c); });
+  const SN = { review: '期末复习题', y2025: '2025–2026 秋季 A 卷', y2021: '2021–2022 A 卷' }, ORD = ['y2025', 'y2021', 'review', 'tao', 'cls'];
+  const src = b => b.set === 'tao' ? `期末题（${b.paper}）第 ${b.no} 题` : b.set === 'cls' ? '经典同步问题' : `${SN[b.set]} 第 ${b.no} 题`;
+  const list = bigOf(k).sort((x, y) => ORD.indexOf(x.set) - ORD.indexOf(y.set));
+  list.forEach((b, i) => { const c = renderBig(b, { index: i + 1 }); c.querySelector('.q-meta').textContent = src(b) + (b.pts ? ` · ${b.pts} 分` : ''); ex.append(c); });
   a.append(ex);
   const i = KORDER.indexOf(k), pg = h('div', 'pager');
   pg.append(i ? link(`#/big/${KORDER[i - 1]}`, icon('left') + KINDS[KORDER[i - 1]].name) : h('span'), i < KORDER.length - 1 ? link(`#/big/${KORDER[i + 1]}`, KINDS[KORDER[i + 1]].name + icon('right')) : h('span'));

@@ -11,15 +11,16 @@ import { precedence, layers } from './sim/pv.js';
 const num = (x, d) => d ? Number(x).toFixed(d) : String(+(+x).toFixed(4));
 const tbl = (head, rows, cls = '') => `<div class="tw"><table class="t ${cls}"><thead><tr>${head.map(x => `<th>${x}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr${r.cls ? ` class="${r.cls}"` : ''}>${(r.cells || r).map(c => `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
 const vec = v => v.join('&ensp;');
+const clk = v => `${Math.floor(v / 60)}:${String(Math.round(v % 60)).padStart(2, '0')}`;
 const sub = s => s.replace(/^([A-Za-z]+)(\d+)$/, '$1<sub>$2</sub>');
 
 /* ───────── 进程调度 ───────── */
-function gantt(r, procs) {
+function gantt(r, procs, T = t => num(t, r.decimals)) {
   const t0 = Math.min(...r.segs.map(s => s.s)), t1 = Math.max(...r.segs.map(s => s.e)), W = 640, pad = 8, sc = (W - 2 * pad) / (t1 - t0 || 1);
   const ticks = [...new Set(r.segs.flatMap(s => [s.s, s.e]))].sort((a, b) => a - b);
   const bars = r.segs.map(s => `<g><rect x="${pad + (s.s - t0) * sc}" y="6" width="${Math.max(1, (s.e - s.s) * sc)}" height="34" rx="5" class="g c${s.idx % 8}"/>${(s.e - s.s) * sc > 22 ? `<text x="${pad + (s.s + s.e - 2 * t0) / 2 * sc}" y="28" class="gt">${esc(s.name)}</text>` : ''}</g>`).join('');
   const dense = ticks.length * 34 > W;
-  const tk = ticks.map((t, i) => `<line x1="${pad + (t - t0) * sc}" x2="${pad + (t - t0) * sc}" y1="40" y2="46" class="tick"/>${!dense || i % 2 === 0 || i === ticks.length - 1 ? `<text x="${pad + (t - t0) * sc}" y="60" class="tl">${num(t, r.decimals)}</text>` : ''}`).join('');
+  const tk = ticks.map((t, i) => `<line x1="${pad + (t - t0) * sc}" x2="${pad + (t - t0) * sc}" y1="40" y2="46" class="tick"/>${!dense || i % 2 === 0 || i === ticks.length - 1 ? `<text x="${pad + (t - t0) * sc}" y="60" class="tl">${T(t)}</text>` : ''}`).join('');
   return `<figure class="gantt"><svg viewBox="0 0 ${W} 66" role="img" aria-label="甘特图">${bars}${tk}</svg><figcaption>${procs.map((p, i) => `<span><i class="c${i % 8}"></i>${esc(p.name)}</span>`).join('')}</figcaption></figure>`;
 }
 const prioWord = d => d.bigHigh ? '优先数越大优先级越高' : '优先数越小优先级越高';
@@ -34,20 +35,21 @@ function schedRule(al, d) {
   }[al];
 }
 function schedLog(r, al, d, dd) {
-  if (al === 'rr') return tbl(['时间段', '运行', '运行后还剩', '开始时就绪队列里还在等的（队首在左）'], r.trace.map(x => [`${num(x.t, dd)} – ${num(x.end, dd)}`, sub(x.run), x.left ? num(x.left, dd) : '<span class="ok-t">做完</span>', x.wait.map(sub).join(' → ') || '<span class="soft">空</span>']), 'num log');
+  const T = v => d.clock ? clk(v) : num(v, dd);
+  if (al === 'rr') return tbl(['时间段', '运行', '运行后还剩', '开始时就绪队列里还在等的（队首在左）'], r.trace.map(x => [`${T(x.t)} – ${T(x.end)}`, sub(x.run), x.left ? num(x.left, dd) : '<span class="ok-t">做完</span>', x.wait.map(sub).join(' → ') || '<span class="soft">空</span>']), 'num log');
   const keyName = { fcfs: '到达', sjf: '服务时间', prio: '优先数', pprio: '优先数', hrrn: '响应比' }[al];
   const show = (x, t) => `<span class="rq">${show0(x, t)}</span>`;
-  const show0 = (x, t) => al === 'hrrn' ? `${sub(x.name)}：(${num(x.wait, dd)} + ${num(x.burst, dd)}) ÷ ${num(x.burst, dd)} = ${r2(x.key)}` : al === 'fcfs' ? `${sub(x.name)}（到达 ${num(x.key, dd)}）` : `${sub(x.name)}（${keyName} ${al === 'sjf' ? num(x.key, dd) : x.key}${al === 'pprio' ? `，还剩 ${num(x.left, dd)}` : ''}）`;
+  const show0 = (x, t) => al === 'hrrn' ? `${sub(x.name)}：(${num(x.wait, dd)} + ${num(x.burst, dd)}) ÷ ${num(x.burst, dd)} = ${r2(x.key)}` : al === 'fcfs' ? `${sub(x.name)}（到达 ${T(x.key)}）` : `${sub(x.name)}（${keyName} ${al === 'sjf' ? num(x.key, dd) : x.key}${al === 'pprio' ? `，还剩 ${num(x.left, dd)}` : ''}）`;
   const why = e => {
     if (e.ready.length === 1) return '只有它一个已到达';
     return { fcfs: '最先到达', sjf: '服务时间最短', prio: '优先级最高', pprio: '优先级最高', hrrn: '响应比最大' }[al];
   };
   const rows = [];
   r.log.forEach((e, i) => {
-    if (e.idle) { if (i) rows.push([num(e.t, dd), '<span class="soft">没有进程</span>', '空闲', `等到 ${num(e.next, dd)}`]); return; }
-    const end = e.done ? `运行到 ${num(e.end, dd)}，完成` : `运行到 ${num(e.end, dd)}，被抢占`;
-    rows.push([num(e.t, dd), e.ready.map(x => show(x, e.t)).join(' '), `<b>${sub(e.pick)}</b><small>${why(e)}</small>`, end]);
-    (e.more || []).forEach(m => rows.push([num(m.t, dd), m.ready.map(x => show(x, m.t)).join(' '), `<b>${sub(e.pick)}</b><small>新到的不比它高，继续</small>`, '']));
+    if (e.idle) { if (i) rows.push([T(e.t), '<span class="soft">没有进程</span>', '空闲', `等到 ${T(e.next)}`]); return; }
+    const end = e.done ? `运行到 ${T(e.end)}，完成` : `运行到 ${T(e.end)}，被抢占`;
+    rows.push([T(e.t), e.ready.map(x => show(x, e.t)).join(' '), `<b>${sub(e.pick)}</b><small>${why(e)}</small>`, end]);
+    (e.more || []).forEach(m => rows.push([T(m.t), m.ready.map(x => show(x, m.t)).join(' '), `<b>${sub(e.pick)}</b><small>新到的不比它高，继续</small>`, '']));
   });
   return tbl(['时刻', '已到达、未完成', '选谁', '结果'], rows, 'log');
 }
@@ -55,18 +57,18 @@ export function solveSched(d) {
   const out = [];
   d.algos.forEach((al, k) => {
     const r = schedule(d.procs, { algo: al, q: d.q || 1, bigHigh: d.bigHigh, rrNew: d.rrNew || 'before' }), dd = r.decimals;
-    const hasPri = al === 'prio' || al === 'pprio';
-    const head = [d.job ? '作业' : '进程', '到达', '服务', ...(hasPri ? ['优先数'] : []), ...(d.job ? ['装入主存'] : []), '开始', '完成', '等待', '周转', '带权周转'];
-    const rows = r.rows.map(x => [sub(x.name), num(x.arrive, dd), num(x.burst, dd), ...(hasPri ? [x.pri] : []), ...(d.job ? [num(x.arrive, dd)] : []), num(x.start, dd), num(x.finish, dd), num(x.wait, dd), num(x.turn, dd), r2(x.weighted)]);
+    const hasPri = al === 'prio' || al === 'pprio', T = v => d.clock ? clk(v) : num(v, dd);
+    const head = [d.job ? '作业' : '进程', '到达', '服务', ...(hasPri ? ['优先数'] : []), ...(d.job && d.load !== false ? ['装入主存'] : []), '开始', '完成', '等待', '周转', '带权周转'];
+    const rows = r.rows.map(x => [sub(x.name), T(x.arrive), num(x.burst, dd), ...(hasPri ? [x.pri] : []), ...(d.job && d.load !== false ? [T(x.arrive)] : []), T(x.start), T(x.finish), num(x.wait, dd), num(x.turn, dd), r2(x.weighted)]);
     const pad = head.length - 3;
     rows.push({ cls: 'avg', cells: [`平均`, ...Array(pad - 1).fill(''), r2(r.avgWait), r2(r.avgTurn), r2(r.avgWeighted)] });
-    const proc = r.rows.map(x => `<li><b>${sub(x.name)}</b>周转 = ${num(x.finish, dd)} − ${num(x.arrive, dd)} = ${num(x.turn, dd)}；等待 = ${num(x.turn, dd)} − ${num(x.burst, dd)} = ${num(x.wait, dd)}；带权周转 = ${num(x.turn, dd)} ÷ ${num(x.burst, dd)} = ${r2(x.weighted)}</li>`).join('');
+    const proc = r.rows.map(x => `<li><b>${sub(x.name)}</b>周转 = ${T(x.finish)} − ${T(x.arrive)} = ${num(x.turn, dd)}；等待 = ${num(x.turn, dd)} − ${num(x.burst, dd)} = ${num(x.wait, dd)}；带权周转 = ${num(x.turn, dd)} ÷ ${num(x.burst, dd)} = ${r2(x.weighted)}</li>`).join('');
     const n = r.rows.length, sumOf = f => r.rows.reduce((a, x) => a + x[f], 0);
     const avgLine = `平均周转时间 = (${r.rows.map(x => num(x.turn, dd)).join(' + ')}) ÷ ${n} = ${num(sumOf('turn'), dd)} ÷ ${n} = <b>${r2(r.avgTurn)}</b><br>平均带权周转时间 = (${r.rows.map(x => r2(x.weighted)).join(' + ')}) ÷ ${n} = <b>${r2(r.avgWeighted)}</b>`;
     out.push(`<section class="sol-part"><h4>（${k + 1}）${ALGOS[al]}${al === 'rr' ? `（时间片 ${d.q || 1}）` : ''}</h4>
 <p class="lede">${schedRule(al, d)}</p>
 <div class="derive"><p class="derive-h">逐步推导</p>${schedLog(r, al, d, dd)}</div>
-<p class="order">调度次序：${(al === 'rr' || al === 'pprio' ? r.segs.map(s => sub(s.name)) : r.order.map(sub)).join(' → ')}</p>${gantt(r, d.procs)}${tbl(head, rows, 'num')}
+<p class="order">调度次序：${(al === 'rr' || al === 'pprio' ? r.segs.map(s => sub(s.name)) : r.order.map(sub)).join(' → ')}</p>${gantt(r, d.procs, T)}${tbl(head, rows, 'num')}
 <div class="derive"><p class="derive-h">每个${d.job ? '作业' : '进程'}怎么算</p><ul class="calc-list">${proc}</ul></div>
 <p class="sum">${avgLine}</p></section>`);
   });
@@ -132,12 +134,13 @@ export function solvePage(d) {
 }
 
 /* ───────── 银行家算法 ───────── */
-const P_ = i => `P<sub>${i}</sub>`;
+let PB = 0;
+const P_ = i => `P<sub>${i + PB}</sub>`, I_ = i => i + PB;
 function safeSteps(s) {
   const li = [];
   s.rows.forEach(x => {
-    x.skip.forEach(q => li.push(`<li class="no">Need<sub>${q}</sub>(${s.needOf(q).join(', ')}) 不满足 ≤ Work(${x.work.join(', ')})，${P_(q)} 暂时不能完成，跳过</li>`));
-    li.push(`<li>Need<sub>${x.p}</sub>(${x.need.join(', ')}) ≤ Work(${x.work.join(', ')})，${P_(x.p)} 能完成，归还资源：Work = (${x.work.join(', ')}) + (${x.alloc.join(', ')}) = <b>(${x.wa.join(', ')})</b></li>`);
+    x.skip.forEach(q => li.push(`<li class="no">Need<sub>${I_(q)}</sub>(${s.needOf(q).join(', ')}) 不满足 ≤ Work(${x.work.join(', ')})，${P_(q)} 暂时不能完成，跳过</li>`));
+    li.push(`<li>Need<sub>${I_(x.p)}</sub>(${x.need.join(', ')}) ≤ Work(${x.work.join(', ')})，${P_(x.p)} 能完成，归还资源：Work = (${x.work.join(', ')}) + (${x.alloc.join(', ')}) = <b>(${x.wa.join(', ')})</b></li>`);
   });
   if (!s.safe) li.push(`<li class="no">剩下的 ${s.stuck.map(P_).join('、')} 都有某类资源 Need &gt; Work(${s.work.join(', ')})，再也找不到能完成的进程</li>`);
   return `<div class="derive"><p class="derive-h">逐步推导（从 ${P_(0)} 开始依次往下找，找到一个就从它的下一个继续）</p><ol class="why-list">${li.join('')}</ol></div>`;
@@ -146,18 +149,24 @@ function safeTable(s) {
   return tbl(['进程', 'Work', 'Need', 'Allocation', 'Work + Allocation', 'Finish'], s.rows.map(x => [P_(x.p), vec(x.work), vec(x.need), vec(x.alloc), vec(x.wa), 'true']), 'num');
 }
 export function solveBanker(d) {
-  const need = needOf(d.max, d.alloc), s = safety(d.avail, d.alloc, need), R = d.res || ['A', 'B', 'C', 'D'].slice(0, d.avail.length);
-  let o = `<section class="sol-part"><h4>（1）Need = Max − Allocation</h4><p class="lede">每个进程还需要的资源 = 最大需求 − 已分配，按资源类逐个相减。</p>${tbl(['进程', `Max（${R.join(' ')}）`, `Allocation`, `Need = Max − Allocation`], need.map((v, i) => [P_(i), vec(d.max[i]), vec(d.alloc[i]), `<b>${vec(v)}</b>`]), 'num')}</section>`;
-  o += `<section class="sol-part"><h4>（2）安全性检查</h4><p class="lede">Work 初值 = Available = (${d.avail.join(', ')})。依次找 Need ≤ Work 且未完成的进程，让它完成并归还资源：Work = Work + Allocation。Need ≤ Work 要求<b>每一类资源</b>都不超过。</p>${safeSteps({ ...s, needOf: i => need[i] })}${safeTable(s)}<p class="sum">${s.safe ? `存在安全序列 {${s.seq.map(P_).join(', ')}}，故系统是<b>安全</b>的。` : `剩余进程 ${s.stuck.map(P_).join('、')} 的 Need 都无法满足，找不到安全序列，系统<b>不安全</b>。`}</p></section>`;
+  PB = d.base || 0;
+  const need = d.need || needOf(d.max, d.alloc), s = safety(d.avail, d.alloc, need), R = d.res || ['A', 'B', 'C', 'D'].slice(0, d.avail.length);
+  let k = 0; const n_ = () => `（${++k}）`;
+  let o = d.need ? '' : `<section class="sol-part"><h4>${d.needQ === false ? '先求 ' : n_()}Need = Max − Allocation</h4><p class="lede">每个进程还需要的资源 = 最大需求 − 已分配，按资源类逐个相减。</p>${tbl(['进程', `Max（${R.join(' ')}）`, `Allocation`, `Need = Max − Allocation`], need.map((v, i) => [P_(i), vec(d.max[i]), vec(d.alloc[i]), `<b>${vec(v)}</b>`]), 'num')}</section>`;
+  o += `<section class="sol-part"><h4>${n_()}安全性检查</h4><p class="lede">Work 初值 = Available = (${d.avail.join(', ')})。依次找 Need ≤ Work 且未完成的进程，让它完成并归还资源：Work = Work + Allocation。Need ≤ Work 要求<b>每一类资源</b>都不超过。</p>${safeSteps({ ...s, needOf: i => need[i] })}${safeTable(s)}<p class="sum">${s.safe ? `存在安全序列 {${s.seq.map(P_).join(', ')}}，故系统是<b>安全</b>的。` : `剩余进程 ${s.stuck.map(P_).join('、')} 的 Need 都无法满足，找不到安全序列，系统<b>不安全</b>。`}</p></section>`;
   if (d.req) {
-    const { p, v } = d.req, r = request(p, v, d.avail, d.alloc, d.max), rq = `Request<sub>${p}</sub>(${v.join(', ')})`;
-    o += `<section class="sol-part"><h4>（3）${P_(p)} 请求 (${v.join(', ')})</h4><ol class="chk"><li>${rq} ${r.c1 ? '≤' : '&gt;'} Need<sub>${p}</sub>(${r.need[p].join(', ')})${r.c1 ? '' : '，请求超过所宣布的最大值，出错'}</li>`;
-    if (r.c1) o += `<li>${rq} ${r.c2 ? '≤' : '&gt;'} Available(${d.avail.join(', ')})${r.c2 ? '' : '，资源不足，P' + p + ' 须等待'}</li>`;
+    const { p, v } = d.req, r = request(p, v, d.avail, d.alloc, d.max), rq = `Request<sub>${I_(p)}</sub>(${v.join(', ')})`;
+    o += `<section class="sol-part"><h4>${n_()}${P_(p)} 请求 (${v.join(', ')})</h4><ol class="chk"><li>${rq} ${r.c1 ? '≤' : '&gt;'} Need<sub>${I_(p)}</sub>(${r.need[p].join(', ')})${r.c1 ? '' : '，请求超过所宣布的最大值，出错'}</li>`;
+    if (r.c1) o += `<li>${rq} ${r.c2 ? '≤' : '&gt;'} Available(${d.avail.join(', ')})${r.c2 ? '' : `，资源不足，${P_(p)} 须等待`}</li>`;
     if (r.c1 && r.c2) {
-      o += `<li>试探分配：Allocation<sub>${p}</sub> = (${r.alloc2[p].join(', ')})，Need<sub>${p}</sub> = (${r.need2[p].join(', ')})，Available = (${r.avail2.join(', ')})</li><li>对新状态做安全性检查：</li></ol>${safeSteps({ ...r.s, needOf: i => r.need2[i] })}${safeTable(r.s)}`;
+      o += `<li>试探分配：Allocation<sub>${I_(p)}</sub> = (${r.alloc2[p].join(', ')})，Need<sub>${I_(p)}</sub> = (${r.need2[p].join(', ')})，Available = (${r.avail2.join(', ')})</li><li>对新状态做安全性检查：</li></ol>${safeSteps({ ...r.s, needOf: i => r.need2[i] })}${safeTable(r.s)}`;
       o += `<p class="sum">${r.ok ? `找到安全序列 {${r.s.seq.map(P_).join(', ')}}，所以<b>能立即满足</b> ${P_(p)} 的请求。` : `找不到安全序列，新状态不安全，所以<b>不能立即满足</b>，${P_(p)} 等待，恢复原状态。`}</p>`;
     } else o += `</ol><p class="sum"><b>不能立即满足</b>。</p>`;
     o += '</section>';
+  }
+  if (d.avail2) {
+    const s2 = safety(d.avail2, d.alloc, need);
+    o += `<section class="sol-part"><h4>${n_()}若 Available = (${d.avail2.join(', ')})，系统是否安全</h4><p class="lede">Need 不变，只把 Work 初值换成 (${d.avail2.join(', ')})，重做安全性检查。</p>${safeSteps({ ...s2, needOf: i => need[i] })}${s2.rows.length ? safeTable(s2) : ''}<p class="sum">${s2.safe ? `存在安全序列 {${s2.seq.map(P_).join(', ')}}，系统<b>安全</b>。` : `找不到安全序列，系统<b>不安全</b>。`}</p></section>`;
   }
   return o;
 }
