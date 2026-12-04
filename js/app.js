@@ -61,16 +61,23 @@ const MOCKQ = (() => {
 /* 模拟卷应用题：按今年卷面顺序（调度 → 磁盘 → 快表 → 成组链接 → P、V），从往年期末题里选，分值按今年 */
 const MOCK = {
   m1: [['t8b2', 12], ['t7b3', 12], ['t4b5', 12], ['t5b4', 10], ['t11b5', 14]],
-  m2: [['t1b2', 12], ['t6b4', 12], ['t8b5', 12], ['t10b4', 10], ['t2b5', 14]],
-  m3: [['rb8', 12], ['t4b2', 12], ['t10b1', 12], ['t11b4', 10], ['t3b5', 14]],
+  m2: [['t1b2', 12], ['t9b4', 12], ['t8b5', 12], ['t10b4', 10, 'allocFirst'], ['t2b5', 14]],
+  m3: [['rb8', 12, 'sjf'], ['t4b2', 12], ['t10b1', 12], ['t11b4', 10], ['t8b1', 14]],
+};
+/* 同一考点的常见考法轮着出：调度换 SJF 那一组，成组链接换成先申请再释放 */
+const VARIANT = {
+  sjf: b => ({ ...b, title: b.title.replace('FCFS', 'SJF'), prompt: b.prompt.replace('（1）先来先服务', '（1）短作业优先'), data: { ...b.data, algos: b.data.algos.map(a => a === 'fcfs' ? 'sjf' : a) } }),
+  allocFirst: b => { const [f, a] = b.data.ops, g = { ...a, k: 1 }; return { ...b, title: '先申请再释放', prompt: b.prompt.replace(/首先由.*?，试画图/, `首先由${g.who}申请 ${g.k} 个物理块，再由${f.who}释放 ${f.list.length} 个物理块 ${f.list.join('、')}，试画图`), data: { ...b.data, ops: [g, f] } }; },
 };
 /* 今年磁盘题四种算法都考（FCFS、SSTF、SCAN、CSCAN 各 3 分）：往年只考两种的，模拟卷里补齐四种 */
 const DISK4 = ['fcfs', 'sstf', 'scan', 'cscan'], MOCKBIG = [];
-const four = b => ({ ...b, prompt: b.prompt.replace(/试分别采用.*?完成上述请求/, '试分别采用 FCFS（先来先服务）、SSTF（最短寻道时间优先）、SCAN（扫描）和 CSCAN（循环扫描）算法完成上述请求').replace(/并计算存取臂.*$/, '并计算存取臂移动总量和平均移动量（单位为磁道数）。所有结果四舍五入，保留 2 位小数。'), data: { ...b.data, algos: DISK4 } });
-const mockBig = k => MOCK[k].map(([id, pts], i) => {
-  const b = BIG.find(x => x.id === id);
-  if (b.kind !== 'disk' || b.data.algos.length === 4) return { ...b, pts };
-  const c = { ...four(b), id: `${k}b${i + 1}`, set: k, pts }; MOCKBIG.push(c); return c;
+const four = b => ({ ...b, title: b.title.replace(/^[A-Z /]+/, 'FCFS / SSTF / SCAN / CSCAN'), prompt: b.prompt.replace(/试分别采用.*?完成上述请求/, '试分别采用 FCFS（先来先服务）、SSTF（最短寻道时间优先）、SCAN（扫描）和 CSCAN（循环扫描）算法完成上述请求').replace(/并计算存取臂.*$/, '并计算存取臂移动总量和平均移动量（单位为磁道数）。所有结果四舍五入，保留 2 位小数。'), data: { ...b.data, algos: DISK4 } });
+const mockBig = k => MOCK[k].map(([id, pts, v], i) => {
+  let b = BIG.find(x => x.id === id);
+  if (v) b = VARIANT[v](b);
+  if (b.kind === 'disk' && b.data.algos.length < 4) b = four(b);
+  if (!v && b.id === id && b === BIG.find(x => x.id === id)) return { ...b, pts };
+  const c = { ...b, id: `${k}b${i + 1}`, set: k, pts }; MOCKBIG.push(c); return c;
 });
 export const EXAMS = [
   { id: 'm1', name: '模拟卷一', sub: '调度 · 磁盘 · 快表 · 成组链接 · P、V', qs: [...MOCKQ[0], ...mockBig('m1')] },
@@ -105,8 +112,8 @@ function home() {
 
   const s3 = h('section', 'sec'); s3.append(sec('整卷练习', `<a href="#/exam">模拟考试${icon('right')}</a>`));
   const papers = h('div', 'papers');
-  [['hot', HOT.name, '权重最高的题先刷'], ['review', SETS.review.name, '30 选择 · 24 填空 · 9 应用题'], ['y2025', SETS.y2025.name, '真题 · 含 5 道应用题'], ['y2021', SETS.y2021.name, '真题 · 含 5 道应用题'], ['lab', SETS.lab.name, '实验占选择 2、填空 2、判断 2']].forEach(([id, n, s]) => { const ids2 = (id === 'hot' ? hotQs() : ALL.filter(q => q.set === id)).map(q => q.id), pr = store.progress(ids2); papers.append(link(`#/set/${id}`, `${ring(pr.ok, pr.all, 58)}<span><b>${n}</b><small>${s}</small><small>${pr.done} / ${pr.all} 题</small></span>`, 'paper card')); });
-  { const pr = store.progress(paperAll().map(q => q.id)); papers.append(link('#/practice', `${ring(pr.ok, pr.all, 58)}<span><b>期末题（一）～（十一）</b><small>11 套历年期末题，一套一套刷</small><small>${pr.done} / ${pr.all} 题</small></span>`, 'paper card')); }
+  [['hot', HOT.name, '权重最高的题先刷'], ['review', SETS.review.name, '30 选择 · 24 填空 · 9 应用题'], ['y2025', SETS.y2025.name, '真题 · 含 5 道应用题'], ['y2021', SETS.y2021.name, '真题 · 含 5 道应用题'], ['lab', SETS.lab.name, '来自知到单元测 · 实验占选择 2、填空 2、判断 2']].forEach(([id, n, s]) => { const ids2 = (id === 'hot' ? hotQs() : ALL.filter(q => q.set === id)).map(q => q.id), pr = store.progress(ids2); papers.append(link(`#/set/${id}`, `${ring(pr.ok, pr.all, 58)}<span><b>${n}</b><small>${s}</small><small>${pr.done} / ${pr.all} 题</small></span>`, 'paper card')); });
+  { const pr = store.progress(paperAll().map(q => q.id)); papers.append(link('#/practice', `${ring(pr.ok, pr.all, 58)}<span><b>期末题（一）～（十一）</b><small>来自 007 历年题 · 11 套，一套一套刷</small><small>${pr.done} / ${pr.all} 题</small></span>`, 'paper card')); }
   EXAMS.slice(0, 3).forEach(e => { const r = store.examRec(e.id); papers.append(link(`#/exam/${e.id}`, `<span class="score-b">${r ? `<b>${r.got}</b><small>/100</small>` : `<b>—</b>`}</span><span><b>${e.name}</b><small>应用题：${e.sub}</small><small>${r ? '最高分 ' + r.best : '限时 120 分钟'}</small></span>`, 'paper card')); });
   s3.append(papers); main.append(s3);
 }
@@ -259,7 +266,7 @@ function practiceHub() {
   const s = h('section', 'sec'); s.append(sec('按套', `<span class="soft small">共 ${all} 题 · 会了 ${p.ok}</span>`)); const pp = h('div', 'papers');
   [['hot', HOT], ...Object.entries(SETS)].forEach(([id, x]) => { const ids = (id === 'hot' ? hotQs() : ALL.filter(q => q.set === id)).map(q => q.id), pr = store.progress(ids); pp.append(link(`#/set/${id}`, `${ring(pr.ok, pr.all, 58)}<span><b>${x.name}</b><small>${x.sub}</small><small>${pr.done} / ${pr.all} 题</small></span>`, 'paper card')); });
   s.append(pp); main.append(s);
-  const s1 = h('section', 'sec'); s1.append(sec('历年期末题', '<span class="soft small">11 套 · 每套按原卷顺序</span>')); const pq = h('div', 'papers');
+  const s1 = h('section', 'sec'); s1.append(sec('历年期末题', '<span class="soft small">来自 007 历年题 · 11 套 · 每套按原卷顺序</span>')); const pq = h('div', 'papers');
   Object.entries(PAPERS).forEach(([id, x]) => { const pr = store.progress(x.qs.map(q => q.id)); pq.append(link(`#/set/${id}`, `${ring(pr.ok, pr.all, 58)}<span><b>${x.name}</b><small>${x.sub}</small><small>${pr.done} / ${pr.all} 题</small></span>`, 'paper card')); });
   s1.append(pq); main.append(s1);
   const s2 = h('section', 'sec'); s2.append(sec('按章')); const g = h('div', 'chs grid compact');
