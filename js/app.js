@@ -17,9 +17,10 @@ const opKeys = ONEPAGE.flatMap(g => g.items.map(([t]) => g.g + '/' + t));
 const KORDER = ['sched', 'disk', 'addr', 'group', 'pv', 'banker', 'page'];
 const bigOf = k => BIG.filter(b => b.kind === k);
 
-/* 模拟卷：客观题从精选题库按章节均匀分成三份 */
+/* 模拟卷：客观题从套卷精选和题库中按章节均匀抽取，三份互不重复 */
 const chOrder = Object.keys(CH), byCh = (a, b) => chOrder.indexOf(a.ch) - chOrder.indexOf(b.ch);
-const pickBank = (t, k) => Q.filter(q => q.set === 'bank' && q.type === t).sort(byCh).filter((_, i) => i % 3 === k);
+const NEED = { choice: 20, fill: 10, judge: 10 };
+const pickBank = (t, k) => { const pool = Q.filter(q => (q.set === 'tao' || q.set === 'bank') && q.type === t).sort(byCh), n = NEED[t], out = []; for (let j = 0; j < n; j++) out.push(pool[Math.floor((3 * j + k) * pool.length / (3 * n))]); return out; };
 export const EXAMS = [
   { id: 'm1', name: '模拟卷一', sub: '银行家算法', qs: [...pickBank('choice', 0), ...pickBank('fill', 0), ...pickBank('judge', 0), ...BIG.filter(b => b.set === 'm1')] },
   { id: 'm2', name: '模拟卷二', sub: '页面置换', qs: [...pickBank('choice', 1), ...pickBank('fill', 1), ...pickBank('judge', 1), ...BIG.filter(b => b.set === 'm2')] },
@@ -53,7 +54,7 @@ function home() {
 
   const s3 = h('section', 'sec'); s3.append(sec('整卷练习', `<a href="#/exam">模拟考试${icon('right')}</a>`));
   const papers = h('div', 'papers');
-  [['review', SETS.review.name, '30 选择 · 24 填空 · 9 应用题'], ['y2025', SETS.y2025.name, '真题 · 含 5 道应用题'], ['y2021', SETS.y2021.name, '真题 · 含 5 道应用题'], ['lab', SETS.lab.name, '实验占选择 2、填空 2、判断 2']].forEach(([id, n, s]) => { const ids2 = ALL.filter(q => q.set === id).map(q => q.id), pr = store.progress(ids2); papers.append(link(`#/set/${id}`, `${ring(pr.ok, pr.all, 58)}<span><b>${n}</b><small>${s}</small><small>${pr.done} / ${pr.all} 题</small></span>`, 'paper card')); });
+  [['review', SETS.review.name, '30 选择 · 24 填空 · 9 应用题'], ['y2025', SETS.y2025.name, '真题 · 含 5 道应用题'], ['y2021', SETS.y2021.name, '真题 · 含 5 道应用题'], ['lab', SETS.lab.name, '实验占选择 2、填空 2、判断 2'], ['tao', SETS.tao.name, '历年期末题 · 已去重']].forEach(([id, n, s]) => { const ids2 = ALL.filter(q => q.set === id).map(q => q.id), pr = store.progress(ids2); papers.append(link(`#/set/${id}`, `${ring(pr.ok, pr.all, 58)}<span><b>${n}</b><small>${s}</small><small>${pr.done} / ${pr.all} 题</small></span>`, 'paper card')); });
   EXAMS.slice(0, 3).forEach(e => { const r = store.examRec(e.id); papers.append(link(`#/exam/${e.id}`, `<span class="score-b">${r ? `<b>${r.got}</b><small>/100</small>` : `<b>—</b>`}</span><span><b>${e.name}</b><small>应用题第五题：${e.sub}</small><small>${r ? '最高分 ' + r.best : '限时 120 分钟'}</small></span>`, 'paper card')); });
   s3.append(papers); main.append(s3);
 }
