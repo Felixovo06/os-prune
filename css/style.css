@@ -391,7 +391,7 @@ figure svg rect { fill: var(--card); stroke: var(--line2); stroke-width: 1.2; }
 .q-tag.big { background: var(--accent-bg); color: var(--accent); }
 .q-meta { font-size: 12.5px; color: var(--faint); }
 .q-w { font-size: 11.5px; font-weight: 650; padding: 2px 8px; border-radius: 99px; white-space: nowrap; }
-.q-w.top { background: var(--no-bg); color: var(--no); }
+.q-w.must { background: var(--no-bg); color: var(--no); }
 .q-w.hot { background: var(--accent-bg); color: var(--accent); }
 .star { margin-left: auto; width: 32px; height: 32px; border-radius: 50%; border: 0; background: transparent; color: var(--faint); cursor: pointer; display: grid; place-items: center; transition: all .2s; }
 .star:hover { background: var(--fill); } .star.on { color: var(--accent); } .star.on .ic { fill: currentColor; }
