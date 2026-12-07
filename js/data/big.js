@@ -4,7 +4,7 @@ import { codeBlock } from '../labs.js';
 export const KINDS = {
   pv: { name: 'P、V 操作', short: 'PV', icon: 'sem', must: true, pts: '14 分左右', note: '三个经典同步问题的变形' },
   sched: { name: '进程调度', short: '调度', icon: 'cpu', must: true, pts: '12 分', note: '近几年的老题型：FCFS / SJF / 优先级 / RR 四选三' },
-  addr: { name: '地址变换', short: '地址', icon: 'map', must: true, pts: '12 分', note: '请求分页 + 快表（2009 年原题型）' },
+  addr: { name: '地址变换', short: '地址', icon: 'map', must: true, pts: '12 分', note: '请求分页 + 快表（往年原题型）' },
   group: { name: '成组链接', short: '成组', icon: 'stack', must: true, pts: '10 分' },
   banker: { name: '银行家算法', short: '银行家', icon: 'bank', pts: '10–12 分', note: '往年三选一' },
   page: { name: '页面置换', short: '置换', icon: 'page', pts: '10–12 分', note: '往年三选一' },
